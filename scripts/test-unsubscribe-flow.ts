@@ -38,8 +38,11 @@ function assert(condition: boolean, message: string) {
 }
 
 async function run() {
-  const { GET, POST, markContactUnsubscribed } = await import(
+  const { GET, POST } = await import(
     "../src/app/api/newsletter/unsubscribe/route"
+  );
+  const { markContactUnsubscribed } = await import(
+    "../src/lib/newsletterSubscription"
   );
 
   console.log("==================================================");

@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { execSync } from "child_process";
 
 export const CANONICAL_HOST = "www.aifounderstalk.com";
 export const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`;
@@ -319,16 +320,28 @@ export function evaluateDeploymentPayload(payload, options = {}) {
   }
 
   // 2. Official Vercel payload paths with fallbacks
+  const deployment = payload.deployment || {};
+
+  // Check for explicit unsuccessful deployment states (e.g. ERROR, CANCELED, FAILED)
+  const state = (payload.state || deployment.state || payload.status || deployment.status || "").toUpperCase();
+  if (state && ["ERROR", "CANCELED", "FAILED"].includes(state)) {
+    return {
+      isValid: false,
+      isProduction: true,
+      state,
+      reason: `Ignored unsuccessful deployment (state: "${state}").`,
+    };
+  }
+
   const environment = (
     payload.environment ||
-    payload.deployment?.environment ||
-    payload.deployment?.target ||
+    deployment.environment ||
+    deployment.target ||
     payload.target ||
     ""
   ).toLowerCase();
 
   const project = payload.project || {};
-  const deployment = payload.deployment || {};
   const projectName = (project.name || deployment.name || payload.projectName || "").toLowerCase();
   const projectId = (project.id || deployment.projectId || payload.projectId || "").toLowerCase();
 
@@ -356,18 +369,25 @@ export function evaluateDeploymentPayload(payload, options = {}) {
   ).trim();
   const branch = branchRaw.replace(/^refs\/heads\//, "");
 
-  // 3. Environment check
-  if (environment !== "production") {
+  // 3. Environment check (strictly required and must be "production")
+  if (!environment || environment !== "production") {
     return {
       isValid: false,
       isProduction: false,
-      environment,
-      reason: `Ignored non-production deployment (environment: "${environment || "unknown"}").`,
+      environment: environment || "missing",
+      reason: `Ignored non-production deployment (environment: "${environment || "missing"}"). Expected "production".`,
     };
   }
 
-  // 4. Project identity check
-  if (projectName && !EXPECTED_PROJECT_NAMES.some((p) => projectName.includes(p))) {
+  // 4. Project identity check (strictly required and must match AI Founders Talk)
+  if (!projectName) {
+    return {
+      isValid: false,
+      isProduction: true,
+      reason: "Missing required project name in deployment payload.",
+    };
+  }
+  if (!EXPECTED_PROJECT_NAMES.some((p) => projectName.includes(p))) {
     return {
       isValid: false,
       isProduction: true,
@@ -376,17 +396,24 @@ export function evaluateDeploymentPayload(payload, options = {}) {
     };
   }
 
-  // 5. Commit SHA check
+  // 5. Commit SHA check (strictly required and must be valid hex SHA)
   if (!sha || !/^[a-f0-9]{7,40}$/i.test(sha)) {
     return {
       isValid: false,
       isProduction: true,
-      reason: `Missing or invalid Git commit SHA in deployment payload (got: "${sha}").`,
+      reason: `Missing or invalid Git commit SHA in deployment payload (got: "${sha || "missing"}").`,
     };
   }
 
-  // 6. Branch check
-  if (branch && branch !== EXPECTED_BRANCH) {
+  // 6. Branch check (strictly required and must be "main")
+  if (!branch) {
+    return {
+      isValid: false,
+      isProduction: true,
+      reason: "Missing required Git branch in deployment payload.",
+    };
+  }
+  if (branch !== EXPECTED_BRANCH) {
     return {
       isValid: false,
       isProduction: true,
@@ -403,6 +430,108 @@ export function evaluateDeploymentPayload(payload, options = {}) {
     projectName: projectName || "ai-founders-talk",
     projectId,
     eventName,
+  };
+}
+
+/**
+ * Validates Git commit lineage between previousSha and currentSha.
+ *
+ * Lineage rules:
+ * - Previous SHA is identical to current SHA: duplicate event -> skip.
+ * - Previous SHA is an ancestor of new SHA: normal progression -> proceed.
+ * - New SHA is an ancestor of previous SHA: stale / out-of-order event -> skip (prevent moving cursor backwards).
+ * - Diverged histories (neither is ancestor): conflict -> stop and report for manual reconciliation.
+ *
+ * @param {string} previousSha
+ * @param {string} currentSha
+ * @param {object} [options]
+ * @param {Function} [options.execFn] - Custom execSync implementation for testing/mocking
+ * @returns {{ relationship: "identical" | "ahead" | "stale" | "diverged", canProceed: boolean, shouldSkip: boolean, message: string }}
+ */
+export function validateGitAncestry(previousSha, currentSha, options = {}) {
+  const exec = options.execFn || execSync;
+
+  const prev = (previousSha || "").trim();
+  const curr = (currentSha || "").trim();
+
+  if (!prev || !curr) {
+    throw new Error(`Missing commit SHA for ancestry check (previous: "${prev}", current: "${curr}")`);
+  }
+
+  if (prev.toLowerCase() === curr.toLowerCase()) {
+    return {
+      relationship: "identical",
+      canProceed: false,
+      shouldSkip: true,
+      message: `Commit ${curr} is identical to previous cursor ${prev}. Duplicate deployment event; skipping cleanly.`,
+    };
+  }
+
+  // 1. Verify both commits exist in the Git repository
+  try {
+    exec(`git cat-file -e "${prev}^{commit}"`, { stdio: "ignore" });
+  } catch {
+    return {
+      relationship: "diverged",
+      canProceed: false,
+      shouldSkip: false,
+      message: `Previous cursor commit "${prev}" does not exist in local Git history. Manual reconciliation required.`,
+    };
+  }
+
+  try {
+    exec(`git cat-file -e "${curr}^{commit}"`, { stdio: "ignore" });
+  } catch {
+    return {
+      relationship: "diverged",
+      canProceed: false,
+      shouldSkip: false,
+      message: `Current target commit "${curr}" does not exist in local Git history. Manual reconciliation required.`,
+    };
+  }
+
+  // 2. Check if previous is an ancestor of current (normal forward progression)
+  let prevIsAncestor = false;
+  try {
+    exec(`git merge-base --is-ancestor "${prev}" "${curr}"`, { stdio: "ignore" });
+    prevIsAncestor = true;
+  } catch {
+    prevIsAncestor = false;
+  }
+
+  if (prevIsAncestor) {
+    return {
+      relationship: "ahead",
+      canProceed: true,
+      shouldSkip: false,
+      message: `Previous cursor ${prev} is an ancestor of target commit ${curr}. Proceeding with deployment diff.`,
+    };
+  }
+
+  // 3. Check if current is an ancestor of previous (stale/out-of-order event)
+  let currIsAncestor = false;
+  try {
+    exec(`git merge-base --is-ancestor "${curr}" "${prev}"`, { stdio: "ignore" });
+    currIsAncestor = true;
+  } catch {
+    currIsAncestor = false;
+  }
+
+  if (currIsAncestor) {
+    return {
+      relationship: "stale",
+      canProceed: false,
+      shouldSkip: true,
+      message: `Current commit ${curr} is an ancestor of previous cursor ${prev}. Stale deployment event; skipping cleanly to prevent moving cursor backwards.`,
+    };
+  }
+
+  // 4. Neither is ancestor -> Diverged histories
+  return {
+    relationship: "diverged",
+    canProceed: false,
+    shouldSkip: false,
+    message: `Git history diverged between previous cursor ${prev} and current commit ${curr}. Manual reconciliation required.`,
   };
 }
 

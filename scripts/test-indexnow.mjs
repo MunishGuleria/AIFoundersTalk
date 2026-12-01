@@ -7,6 +7,7 @@ import {
   maskKey,
   isCanonicalProductionUrl,
   evaluateDeploymentPayload,
+  validateGitAncestry,
   parseGitDiffNameStatus,
   mapChangedFilesToUrls,
   submitToIndexNow,
@@ -135,6 +136,18 @@ test("Rejects vercel.deployment.ready event (must wait for production promotion/
   assert.match(res.reason, /Ignored "vercel\.deployment\.ready"/);
 });
 
+test("Rejects unsuccessful deployment states (ERROR, CANCELED, FAILED)", () => {
+  const payload = {
+    environment: "production",
+    project: { name: "ai-founders-talk" },
+    git: { sha: "c00a781d4a899a7b0559eb95df4a7eb06e890c2a", ref: "main" },
+    state: "ERROR",
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Ignored unsuccessful deployment/);
+});
+
 test("Filters out preview deployments cleanly", () => {
   const payload = {
     environment: "preview",
@@ -178,6 +191,59 @@ test("Handles missing or malformed commit SHA in payload", () => {
   const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
   assert.strictEqual(res.isValid, false);
   assert.match(res.reason, /Missing or invalid Git commit SHA/);
+});
+
+test("Rejects payload with missing environment field", () => {
+  const payload = {
+    project: { name: "ai-founders-talk" },
+    git: { sha: "c00a781d4a899a7b0559eb95df4a7eb06e890c2a", ref: "main" },
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Ignored non-production deployment/);
+});
+
+test("Rejects payload with missing project name field", () => {
+  const payload = {
+    environment: "production",
+    git: { sha: "c00a781d4a899a7b0559eb95df4a7eb06e890c2a", ref: "main" },
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Missing required project name/);
+});
+
+test("Rejects payload with missing Git branch field", () => {
+  const payload = {
+    environment: "production",
+    project: { name: "ai-founders-talk" },
+    git: { sha: "c00a781d4a899a7b0559eb95df4a7eb06e890c2a" },
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Missing required Git branch/);
+});
+
+test("Rejects payload with missing commit SHA field", () => {
+  const payload = {
+    environment: "production",
+    project: { name: "ai-founders-talk" },
+    git: { ref: "main" },
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.success" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Missing or invalid Git commit SHA/);
+});
+
+test("Rejects unaccepted event type for repository_dispatch", () => {
+  const payload = {
+    environment: "production",
+    project: { name: "ai-founders-talk" },
+    git: { sha: "c00a781d4a899a7b0559eb95df4a7eb06e890c2a", ref: "main" },
+  };
+  const res = evaluateDeploymentPayload(payload, { eventName: "vercel.deployment.error" });
+  assert.strictEqual(res.isValid, false);
+  assert.match(res.reason, /Ignored unhandled Vercel event/);
 });
 
 test("Supports legacy deployment.meta fallback payload for backwards compatibility", () => {
@@ -650,6 +716,80 @@ await testAsync("Fails safely and does not expose token if GitHub API returns HT
     assert(err.message.includes("HTTP 403"));
     assert(!err.message.includes("secret_pat_super_confidential_999"), "Token must NEVER be in error message");
   }
+});
+
+// -------------------------------------------------------------
+// Test Group 8: Git Ancestry & Lineage Validation
+// -------------------------------------------------------------
+console.log("\n--- 8. Git Ancestry & Lineage Validation ---");
+
+test("Allows normal progression when previous cursor is an ancestor of new SHA", () => {
+  const mockExec = (cmd) => {
+    if (cmd.includes("cat-file")) return "";
+    if (cmd.includes('merge-base --is-ancestor "prev111" "new222"')) return "";
+    throw new Error("not ancestor");
+  };
+
+  const res = validateGitAncestry("prev111", "new222", { execFn: mockExec });
+  assert.strictEqual(res.relationship, "ahead");
+  assert.strictEqual(res.canProceed, true);
+  assert.strictEqual(res.shouldSkip, false);
+});
+
+test("Skips duplicate deployment event when current SHA is identical to previous cursor", () => {
+  const res = validateGitAncestry("c00a781d", "c00a781d");
+  assert.strictEqual(res.relationship, "identical");
+  assert.strictEqual(res.canProceed, false);
+  assert.strictEqual(res.shouldSkip, true);
+});
+
+test("Skips stale deployment event when new SHA is an ancestor of previous cursor", () => {
+  const mockExec = (cmd) => {
+    if (cmd.includes("cat-file")) return "";
+    // prev111 is NOT ancestor of old000
+    if (cmd.includes('merge-base --is-ancestor "prev111" "old000"')) {
+      throw new Error("not ancestor");
+    }
+    // old000 IS ancestor of prev111 (meaning old000 is older than cursor)
+    if (cmd.includes('merge-base --is-ancestor "old000" "prev111"')) {
+      return "";
+    }
+    throw new Error("command failed");
+  };
+
+  const res = validateGitAncestry("prev111", "old000", { execFn: mockExec });
+  assert.strictEqual(res.relationship, "stale");
+  assert.strictEqual(res.canProceed, false);
+  assert.strictEqual(res.shouldSkip, true);
+  assert.match(res.message, /Stale deployment event/);
+});
+
+test("Stops and flags diverged Git histories for manual reconciliation", () => {
+  const mockExec = (cmd) => {
+    if (cmd.includes("cat-file")) return "";
+    // neither is ancestor
+    throw new Error("not ancestor");
+  };
+
+  const res = validateGitAncestry("branchA", "branchB", { execFn: mockExec });
+  assert.strictEqual(res.relationship, "diverged");
+  assert.strictEqual(res.canProceed, false);
+  assert.strictEqual(res.shouldSkip, false);
+  assert.match(res.message, /Git history diverged/);
+});
+
+test("Rejects missing commit in local Git repository", () => {
+  const mockExec = (cmd) => {
+    if (cmd.includes('cat-file -e "missingSha^{commit}"')) {
+      throw new Error("object not found");
+    }
+    return "";
+  };
+
+  const res = validateGitAncestry("missingSha", "validSha", { execFn: mockExec });
+  assert.strictEqual(res.relationship, "diverged");
+  assert.strictEqual(res.canProceed, false);
+  assert.match(res.message, /does not exist in local Git history/);
 });
 
 // -------------------------------------------------------------

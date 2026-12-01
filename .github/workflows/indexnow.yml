@@ -30,42 +30,116 @@ jobs:
     name: Notify IndexNow
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve Target Deployment SHA
+      - name: Resolve Target Deployment SHA and Filter Event
         id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
           GIT_SHA: ${{ github.event.client_payload.git.sha }}
           META_SHA: ${{ github.event.client_payload.deployment.meta.githubCommitSha }}
           INPUT_SHA: ${{ inputs.commit_sha }}
           DEFAULT_SHA: ${{ github.sha }}
+          ENVIRONMENT: ${{ github.event.client_payload.environment || github.event.client_payload.deployment.environment || github.event.client_payload.deployment.target || github.event.client_payload.target }}
+          PROJECT_NAME: ${{ github.event.client_payload.project.name || github.event.client_payload.deployment.name || github.event.client_payload.projectName }}
+          BRANCH: ${{ github.event.client_payload.git.ref || github.event.client_payload.deployment.meta.githubCommitRef || github.event.client_payload.deployment.branch || github.event.client_payload.deployment.ref || github.event.client_payload.ref }}
         run: |
-          TARGET_SHA="${GIT_SHA:-${META_SHA:-${INPUT_SHA}}}"
-          if [ -z "$TARGET_SHA" ] && [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            TARGET_SHA="$DEFAULT_SHA"
+          echo "Processing event: $EVENT_NAME (action: $EVENT_ACTION)"
+
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            # 1. Event action verification (must be vercel.deployment.success or vercel.deployment.promoted)
+            if [ "$EVENT_ACTION" != "vercel.deployment.success" ] && [ "$EVENT_ACTION" != "vercel.deployment.promoted" ]; then
+              echo "::notice::Skipping unaccepted repository_dispatch event type: '$EVENT_ACTION'."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            # 2. Environment verification (must be present and exactly production)
+            if [ -z "$ENVIRONMENT" ]; then
+              echo "::notice::Skipping event with missing environment field."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            ENV_LOWER=$(echo "$ENVIRONMENT" | tr '[:upper:]' '[:lower:]')
+            if [ "$ENV_LOWER" != "production" ]; then
+              echo "::notice::Skipping non-production deployment event (environment: '$ENVIRONMENT')."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            # 3. Project verification (must be present and match ai-founders-talk)
+            if [ -z "$PROJECT_NAME" ]; then
+              echo "::notice::Skipping event with missing project name field."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            PROJ_LOWER=$(echo "$PROJECT_NAME" | tr '[:upper:]' '[:lower:]')
+            if [[ "$PROJ_LOWER" != *"ai-founders-talk"* ]] && [[ "$PROJ_LOWER" != *"aifounderstalk"* ]]; then
+              echo "::notice::Skipping deployment for unrelated project: '$PROJECT_NAME'."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            # 4. Branch verification (must be present and exactly main)
+            if [ -z "$BRANCH" ]; then
+              echo "::notice::Skipping event with missing Git branch field."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            CLEAN_BRANCH=$(echo "$BRANCH" | sed -e 's#^refs/heads/##')
+            if [ "$CLEAN_BRANCH" != "main" ]; then
+              echo "::notice::Skipping deployment from non-main branch: '$CLEAN_BRANCH'."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            # 5. Commit SHA verification (must be present and valid 7-40 hex chars)
+            TARGET_SHA="${GIT_SHA:-${META_SHA}}"
+            if [ -z "$TARGET_SHA" ]; then
+              echo "::notice::Skipping event with missing deployment commit SHA."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+              echo "::notice::Skipping event with invalid commit SHA format: '$TARGET_SHA'."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            # Manual workflow dispatch: uses explicit input or falls back to github.sha
+            TARGET_SHA="${INPUT_SHA:-$DEFAULT_SHA}"
+            if [ -z "$TARGET_SHA" ]; then
+              echo "::error::Target deployment commit SHA is missing for manual run."
+              exit 1
+            fi
+            if ! [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+              echo "::error::Invalid commit SHA format: $TARGET_SHA"
+              exit 1
+            fi
+          else
+            echo "::notice::Skipping unsupported event: $EVENT_NAME"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          if [ -z "$TARGET_SHA" ]; then
-            echo "::error::Target deployment commit SHA is missing from event payload."
-            exit 1
-          fi
-          if ! [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
-            echo "::error::Invalid commit SHA format: $TARGET_SHA"
-            exit 1
-          fi
+
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
           echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
           echo "Resolved target deployment SHA: $TARGET_SHA"
 
       - name: Check out repository at deployed commit
+        if: steps.resolve.outputs.should_run == 'true'
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.resolve.outputs.target_sha }}
           fetch-depth: 0
 
       - name: Setup Node.js
+        if: steps.resolve.outputs.should_run == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - name: Run IndexNow Submission Dispatcher
+        if: steps.resolve.outputs.should_run == 'true'
         id: indexnow
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}

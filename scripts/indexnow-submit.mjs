@@ -8,6 +8,7 @@ import {
   evaluateDeploymentPayload,
   mapChangedFilesToUrls,
   parseGitDiffNameStatus,
+  validateGitAncestry,
   submitToIndexNow,
   updateRepositoryVariable,
 } from "./indexnow-lib.mjs";
@@ -128,7 +129,7 @@ export async function runIndexNowSubmit(customOptions = {}) {
     process.exit(1);
   }
 
-  // 3. Handle Initial Baseline Setup or Duplicate Events
+  // 3. Handle Initial Baseline Setup, Lineage Validation & Idempotency
   if (!previousSha) {
     console.log(`ℹ️ [Cursor State] No previous commit cursor found in INDEXNOW_LAST_SUBMITTED_SHA.`);
     console.log(`   Initializing baseline cursor to ${currentSha} without submitting historical content.`);
@@ -147,11 +148,20 @@ export async function runIndexNowSubmit(customOptions = {}) {
     return { initialized: true, sha: currentSha };
   }
 
-  if (previousSha.trim() === currentSha.trim()) {
-    console.log(`ℹ️ [Idempotency] Commit ${currentSha} has already been processed.`);
-    console.log(`   Skipping duplicate deployment event cleanly.`);
+  // Validate Git Ancestry and Lineage Progression
+  const ancestry = validateGitAncestry(previousSha, currentSha);
+  console.log(`ℹ️ [Lineage Validation] ${ancestry.message}`);
+
+  if (ancestry.shouldSkip) {
     writeGithubOutput("should_update", "false");
-    return { duplicate: true, sha: currentSha };
+    return { skipped: true, relationship: ancestry.relationship, sha: currentSha };
+  }
+
+  if (!ancestry.canProceed) {
+    console.error(`❌ [Git Lineage Error] Cannot advance cursor: ${ancestry.message}`);
+    writeGithubOutput("should_update", "false");
+    writeGithubOutput("error", ancestry.message);
+    process.exit(1);
   }
 
   // 4. Compute Git Diff and Map URLs
