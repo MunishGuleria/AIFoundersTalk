@@ -282,6 +282,15 @@ export function parseGitDiffNameStatus(diffOutput) {
  * @param {object} [options]
  * @returns {{ isValid: boolean, isProduction: boolean, reason?: string, sha?: string, branch?: string, projectName?: string }}
  */
+// Vercel payload fields are not always strings (e.g. `status` can be an object),
+// so pick the first candidate that is a non-empty string.
+function firstString(...candidates) {
+  for (const value of candidates) {
+    if (typeof value === "string" && value) return value;
+  }
+  return "";
+}
+
 export function evaluateDeploymentPayload(payload, options = {}) {
   if (!payload || typeof payload !== "object") {
     return {
@@ -292,7 +301,7 @@ export function evaluateDeploymentPayload(payload, options = {}) {
   }
 
   // 1. Event action verification
-  const eventName = (options.eventName || payload.action || payload.event || "").toLowerCase();
+  const eventName = firstString(options.eventName, payload.action, payload.event).toLowerCase();
   if (eventName) {
     if (eventName === "vercel.deployment.ready") {
       return {
@@ -323,7 +332,7 @@ export function evaluateDeploymentPayload(payload, options = {}) {
   const deployment = payload.deployment || {};
 
   // Check for explicit unsuccessful deployment states (e.g. ERROR, CANCELED, FAILED)
-  const state = (payload.state || deployment.state || payload.status || deployment.status || "").toUpperCase();
+  const state = firstString(payload.state, deployment.state, payload.status, deployment.status).toUpperCase();
   if (state && ["ERROR", "CANCELED", "FAILED"].includes(state)) {
     return {
       isValid: false,
@@ -333,39 +342,36 @@ export function evaluateDeploymentPayload(payload, options = {}) {
     };
   }
 
-  const environment = (
-    payload.environment ||
-    deployment.environment ||
-    deployment.target ||
-    payload.target ||
-    ""
+  const environment = firstString(
+    payload.environment,
+    deployment.environment,
+    deployment.target,
+    payload.target
   ).toLowerCase();
 
   const project = payload.project || {};
-  const projectName = (project.name || deployment.name || payload.projectName || "").toLowerCase();
-  const projectId = (project.id || deployment.projectId || payload.projectId || "").toLowerCase();
+  const projectName = firstString(project.name, deployment.name, payload.projectName).toLowerCase();
+  const projectId = firstString(project.id, deployment.projectId, payload.projectId).toLowerCase();
 
   const git = payload.git || {};
   const meta = deployment.meta || {};
 
-  const sha = (
-    git.sha ||
-    meta.githubCommitSha ||
-    meta.commitSha ||
-    deployment.sha ||
-    deployment.commit_sha ||
-    payload.sha ||
-    options.fallbackSha ||
-    ""
+  const sha = firstString(
+    git.sha,
+    meta.githubCommitSha,
+    meta.commitSha,
+    deployment.sha,
+    deployment.commit_sha,
+    payload.sha,
+    options.fallbackSha
   ).trim();
 
-  const branchRaw = (
-    git.ref ||
-    meta.githubCommitRef ||
-    deployment.branch ||
-    deployment.ref ||
-    payload.ref ||
-    ""
+  const branchRaw = firstString(
+    git.ref,
+    meta.githubCommitRef,
+    deployment.branch,
+    deployment.ref,
+    payload.ref
   ).trim();
   const branch = branchRaw.replace(/^refs\/heads\//, "");
 
