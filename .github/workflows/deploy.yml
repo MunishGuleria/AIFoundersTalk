@@ -13,27 +13,40 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE || 'salezx' }}
+  VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT || 'ai-founders-talk' }}
+
 jobs:
   deploy:
-    name: Trigger Vercel Production Deploy
+    name: Deploy to Vercel (production)
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Vercel Deploy Hook
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Link Vercel project
         env:
-          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
-            echo "::error::VERCEL_DEPLOY_HOOK_URL secret is not configured in GitHub repository Settings -> Secrets and variables -> Actions."
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::VERCEL_TOKEN secret is not configured in GitHub repository Settings -> Secrets and variables -> Actions."
             exit 1
           fi
+          vercel link --yes --project "$VERCEL_PROJECT" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
 
-          http_code=$(curl -sS -o /tmp/vercel-hook-response.json -w "%{http_code}" -X POST "$VERCEL_DEPLOY_HOOK_URL")
-          echo "Vercel Deploy Hook HTTP status: $http_code"
-
-          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            echo "::error::Vercel Deploy Hook failed with HTTP $http_code"
-            cat /tmp/vercel-hook-response.json
-            exit 1
-          fi
-
-          echo "Production deployment triggered successfully."
+      - name: Deploy to production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(vercel deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          echo "Production deployment: $url"
+          echo "### Deployed to $url" >> "$GITHUB_STEP_SUMMARY"
