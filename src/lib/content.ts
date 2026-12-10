@@ -29,6 +29,7 @@ export interface Citation {
 
 export interface ContentMeta {
   title: string;
+  seoTitle?: string;
   slug: string;
   pillar: PillarKey;
   author: string;
@@ -113,6 +114,7 @@ export function getContentBySlug(
 
   const meta: ContentMeta = {
     title: data.title || "Untitled",
+    seoTitle: data.seoTitle,
     slug,
     pillar: data.pillar,
     author: data.author || "AI Founders Talk Editorial Team",

@@ -1,22 +1,10 @@
 name: IndexNow Production Deployment Notifier
 
 on:
-  repository_dispatch:
-    types:
-      - vercel.deployment.success
-      - vercel.deployment.promoted
+  push:
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      commit_sha:
-        description: "Target production commit SHA (defaults to latest deployed commit)"
-        required: false
-      previous_sha:
-        description: "Previous commit SHA (defaults to INDEXNOW_LAST_SUBMITTED_SHA variable)"
-        required: false
-      dry_run:
-        description: "Dry-run mode (validates changes and masks payload without sending real API requests)"
-        type: boolean
-        default: false
 
 concurrency:
   group: indexnow
@@ -27,129 +15,59 @@ permissions:
 
 jobs:
   indexnow:
-    name: Notify IndexNow
+    name: Submit Sitemap URLs to IndexNow (Bing)
     runs-on: ubuntu-latest
+    env:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || '98691b408f39471596f62b575f744a90' }}
+      SITE: ${{ secrets.SITE || 'https://www.aifounderstalk.com' }}
     steps:
-      - name: Resolve Target Deployment SHA and Filter Event
-        id: resolve
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_ACTION: ${{ github.event.action }}
-          GIT_SHA: ${{ github.event.client_payload.git.sha }}
-          META_SHA: ${{ github.event.client_payload.deployment.meta.githubCommitSha }}
-          INPUT_SHA: ${{ inputs.commit_sha }}
-          DEFAULT_SHA: ${{ github.sha }}
-          ENVIRONMENT: ${{ github.event.client_payload.environment || github.event.client_payload.deployment.environment || github.event.client_payload.deployment.target || github.event.client_payload.target }}
-          PROJECT_NAME: ${{ github.event.client_payload.project.name || github.event.client_payload.deployment.name || github.event.client_payload.projectName }}
-          BRANCH: ${{ github.event.client_payload.git.ref || github.event.client_payload.deployment.meta.githubCommitRef || github.event.client_payload.deployment.branch || github.event.client_payload.deployment.ref || github.event.client_payload.ref }}
+      - name: Wait for Vercel deploy & submit sitemap URLs
+        shell: bash
         run: |
-          echo "Processing event: $EVENT_NAME (action: $EVENT_ACTION)"
+          set -e
+          SITE="${SITE%/}"
 
-          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
-            # 1. Event action verification (must be vercel.deployment.success or vercel.deployment.promoted)
-            if [ "$EVENT_ACTION" != "vercel.deployment.success" ] && [ "$EVENT_ACTION" != "vercel.deployment.promoted" ]; then
-              echo "::notice::Skipping unaccepted repository_dispatch event type: '$EVENT_ACTION'."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            # 2. Environment verification (must be present and exactly production)
-            if [ -z "$ENVIRONMENT" ]; then
-              echo "::notice::Skipping event with missing environment field."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            ENV_LOWER=$(echo "$ENVIRONMENT" | tr '[:upper:]' '[:lower:]')
-            if [ "$ENV_LOWER" != "production" ]; then
-              echo "::notice::Skipping non-production deployment event (environment: '$ENVIRONMENT')."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            # 3. Project verification (must be present and match ai-founders-talk)
-            if [ -z "$PROJECT_NAME" ]; then
-              echo "::notice::Skipping event with missing project name field."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            PROJ_LOWER=$(echo "$PROJECT_NAME" | tr '[:upper:]' '[:lower:]')
-            if [[ "$PROJ_LOWER" != *"ai-founders-talk"* ]] && [[ "$PROJ_LOWER" != *"aifounderstalk"* ]]; then
-              echo "::notice::Skipping deployment for unrelated project: '$PROJECT_NAME'."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            # 4. Branch verification (must be present and exactly main)
-            if [ -z "$BRANCH" ]; then
-              echo "::notice::Skipping event with missing Git branch field."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            CLEAN_BRANCH=$(echo "$BRANCH" | sed -e 's#^refs/heads/##')
-            if [ "$CLEAN_BRANCH" != "main" ]; then
-              echo "::notice::Skipping deployment from non-main branch: '$CLEAN_BRANCH'."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            # 5. Commit SHA verification (must be present and valid 7-40 hex chars)
-            TARGET_SHA="${GIT_SHA:-${META_SHA}}"
-            if [ -z "$TARGET_SHA" ]; then
-              echo "::notice::Skipping event with missing deployment commit SHA."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            if ! [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
-              echo "::notice::Skipping event with invalid commit SHA format: '$TARGET_SHA'."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            # Manual workflow dispatch: uses explicit input or falls back to github.sha
-            TARGET_SHA="${INPUT_SHA:-$DEFAULT_SHA}"
-            if [ -z "$TARGET_SHA" ]; then
-              echo "::error::Target deployment commit SHA is missing for manual run."
-              exit 1
-            fi
-            if ! [[ "$TARGET_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
-              echo "::error::Invalid commit SHA format: $TARGET_SHA"
-              exit 1
-            fi
-          else
-            echo "::notice::Skipping unsupported event: $EVENT_NAME"
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [ -z "$INDEXNOW_KEY" ]; then
+            echo "::error::INDEXNOW_KEY is not set"
+            exit 1
           fi
 
-          echo "should_run=true" >> "$GITHUB_OUTPUT"
-          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
-          echo "Resolved target deployment SHA: $TARGET_SHA"
+          # Give Vercel deployment time to finish building and publishing
+          sleep 90
 
-      - name: Check out repository at deployed commit
-        if: steps.resolve.outputs.should_run == 'true'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.resolve.outputs.target_sha }}
-          fetch-depth: 0
+          # Wait up to 10 minutes (40 * 15s) for the IndexNow key file to be served
+          key_ready=false
+          for i in $(seq 1 40); do
+            if [ "$(curl -sL -m 30 "$SITE/$INDEXNOW_KEY.txt")" = "$INDEXNOW_KEY" ]; then
+              key_ready=true
+              break
+            fi
+            sleep 15
+          done
 
-      - name: Setup Node.js
-        if: steps.resolve.outputs.should_run == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+          if [ "$key_ready" != "true" ]; then
+            echo "::warning::Timed out waiting for $SITE/$INDEXNOW_KEY.txt"
+          fi
 
-      - name: Run IndexNow Submission Dispatcher
-        if: steps.resolve.outputs.should_run == 'true'
-        id: indexnow
-        env:
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_EVENT_ACTION: ${{ github.event.action }}
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-          LAST_SUBMITTED_SHA: ${{ vars.INDEXNOW_LAST_SUBMITTED_SHA }}
-          INPUT_COMMIT_SHA: ${{ steps.resolve.outputs.target_sha }}
-          INPUT_PREVIOUS_SHA: ${{ inputs.previous_sha }}
-          INDEXNOW_GH_TOKEN: ${{ secrets.INDEXNOW_GH_TOKEN }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          node scripts/indexnow-submit.mjs
+          urls=$(curl -sL -m 60 "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's#<loc>##' -e 's#</loc>##' | jq -R . | jq -s .)
+
+          echo "Submitting $(echo "$urls" | jq length) URLs"
+
+          body=$(jq -n \
+            --arg host "${SITE#https://}" \
+            --arg key "$INDEXNOW_KEY" \
+            --arg loc "$SITE/$INDEXNOW_KEY.txt" \
+            --argjson urls "$urls" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: $urls}')
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "$body")
+
+          echo "IndexNow response: $code (200 or 202 = accepted)"
+
+          case "$code" in
+            200|202) ;;
+            *) echo "::warning::IndexNow returned $code" ;;
+          esac

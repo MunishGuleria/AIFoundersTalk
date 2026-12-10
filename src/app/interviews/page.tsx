@@ -9,7 +9,7 @@ import { generateListingMetadata } from "@/lib/metadata";
 
 export const metadata = generateListingMetadata(
   "Founder Talks — Tactical Conversations & Keynotes",
-  "Tactical conversations, keynotes, and deep-dives with AI founders, RevOps leaders, and technical practitioners.",
+  "Tactical conversations, founder perspectives, and deep-dive interviews with AI startup leaders, RevOps executives, and technical builders.",
   "/interviews"
 );
 

@@ -5,11 +5,11 @@ import { absoluteUrl } from "@/lib/siteUrl";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms and conditions governing the use of AI Founders Talk.",
+  description: "Review the AI Founders Talk terms of use covering editorial content, intellectual property, external citations, and website usage guidelines.",
   openGraph: {
     type: "website",
     title: "Terms of Service | AI Founders Talk",
-    description: "Terms and conditions governing the use of AI Founders Talk.",
+    description: "Review the AI Founders Talk terms of use covering editorial content, intellectual property, external citations, and website usage guidelines.",
     url: absoluteUrl("/terms"),
   },
   alternates: {

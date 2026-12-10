@@ -8,11 +8,11 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "HTML Sitemap",
-  description: "Complete index of all articles, founder talks, resource guides, and topic categories on AI Founders Talk.",
+  description: "Browse the complete HTML index of all published articles, founder interviews, resource guides, and AI coverage pillars on AI Founders Talk.",
   openGraph: {
     type: "website",
     title: "HTML Sitemap | AI Founders Talk",
-    description: "Complete index of all articles, founder talks, resource guides, and topic categories on AI Founders Talk.",
+    description: "Browse the complete HTML index of all published articles, founder interviews, resource guides, and AI coverage pillars on AI Founders Talk.",
     url: absoluteUrl("/sitemap"),
   },
   alternates: {

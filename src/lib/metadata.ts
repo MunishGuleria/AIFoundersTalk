@@ -12,14 +12,15 @@ export function generateArticleMetadata(article: ContentMeta): Metadata {
         : "resources";
   const url = absoluteUrl(`/${section}/${article.slug}`);
   const author = getAuthor(article.author);
+  const metaTitle = article.seoTitle || article.title;
 
   return {
-    title: article.title,
+    title: metaTitle,
     description: article.excerpt,
     authors: author ? [{ name: author.name }] : undefined,
     openGraph: {
       type: "article",
-      title: article.title,
+      title: metaTitle,
       description: article.excerpt,
       url,
       publishedTime: article.publishedAt,
@@ -41,7 +42,7 @@ export function generateArticleMetadata(article: ContentMeta): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title: article.title,
+      title: metaTitle,
       description: article.excerpt,
     },
     alternates: {

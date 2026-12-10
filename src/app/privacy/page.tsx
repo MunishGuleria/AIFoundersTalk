@@ -5,11 +5,11 @@ import { absoluteUrl } from "@/lib/siteUrl";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How AI Founders Talk handles data, privacy, and analytics.",
+  description: "Read the AI Founders Talk privacy policy to understand how we handle newsletter subscriptions, analytics cookies, and visitor data protection.",
   openGraph: {
     type: "website",
     title: "Privacy Policy | AI Founders Talk",
-    description: "How AI Founders Talk handles data, privacy, and analytics.",
+    description: "Read the AI Founders Talk privacy policy to understand how we handle newsletter subscriptions, analytics cookies, and visitor data protection.",
     url: absoluteUrl("/privacy"),
   },
   alternates: {

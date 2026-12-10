@@ -6,12 +6,12 @@ import { absoluteUrl } from "@/lib/siteUrl";
 export const metadata: Metadata = {
   title: "Editorial Policy",
   description:
-    "Our editorial standards, disclosure policies, citation practices, and AI usage guidelines.",
+    "Learn about AI Founders Talk editorial standards, primary source citation rules, affiliate disclosures, and responsible AI research guidelines.",
   openGraph: {
     type: "website",
     title: "Editorial Policy | AI Founders Talk",
     description:
-      "Our editorial standards, disclosure policies, citation practices, and AI usage guidelines.",
+      "Learn about AI Founders Talk editorial standards, primary source citation rules, affiliate disclosures, and responsible AI research guidelines.",
     url: absoluteUrl("/editorial-policy"),
   },
   alternates: {

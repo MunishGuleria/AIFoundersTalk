@@ -11,7 +11,7 @@ import Link from "next/link";
 
 export const metadata = generateListingMetadata(
   "Articles — AI, GTM & Revenue Operations",
-  "Analysis, strategies, and breakdowns covering competitive intelligence, CRM pipeline, AEO, and AI sales tooling.",
+  "In-depth analysis, tactical playbooks, and B2B breakdowns covering competitive intelligence, CRM pipeline workflows, AEO, and AI sales tools.",
   "/articles"
 );
 
