@@ -14,7 +14,7 @@
    - Editorial integrity is permanently preserved through Git history.
 
 2. **Vercel & Next.js 16 App Router**:
-   - High-performance serverless runtime with Turbopack, static site generation (SSG), and incremental static regeneration (ISR).
+   - High-performance serverless runtime with Webpack (`next dev --webpack` / `next build --webpack`), static site generation (SSG), and incremental static regeneration (ISR).
    - Fast page rendering and global edge CDN delivery.
    - Canonical production hostname: `https://www.aifounderstalk.com`.
 
@@ -41,9 +41,9 @@
 
 ## 2. Technology Stack
 
-- **Framework**: [Next.js 16 (App Router)](https://nextjs.org/) with Turbopack
+- **Framework**: [Next.js 16 (App Router)](https://nextjs.org/) (`--webpack` build & dev)
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS & Lucide React icons
+- **Styling**: Tailwind CSS
 - **Content Engine**: Version-controlled MDX parsed via `gray-matter`
 - **Rate Limiting & Safety**: `@upstash/redis` & `@upstash/ratelimit`
 - **Email Transport**: [Nodemailer](https://nodemailer.com/) with Gmail SMTP (App Password)
@@ -65,7 +65,8 @@ All editorial publications reside within version-controlled MDX files in the rep
    ```yaml
    ---
    title: "Article Title"
-   pillar: "ai-tools" # or crm-strategy, competitive-intelligence, etc.
+   seoTitle: "Concise SEO Title (<= 50 chars)" # Optional; keeps <title> under 70 chars with "| AI Founders Talk"
+   pillar: "tool-guides" # founder-interviews, tool-guides, aeo-ai-search, competitive-intelligence, crm-pipeline, news-digest, problems-solutions, seminar-recaps
    author: "editorial-team"
    publishedAt: "2026-09-14"
    updatedAt: "2026-09-14"
@@ -192,17 +193,18 @@ npm run build
 
 ---
 
-## 7. IndexNow Search Engine Automation
+## 7. Deployment & IndexNow Search Engine Automation
 
-AI Founders Talk integrates with the official [IndexNow protocol](https://www.indexnow.org/) to instantly notify participating search engines (Microsoft Bing, Yandex, Seznam, Naver) whenever editorial content or application routes change on production deployments.
+### Vercel Production Deployment (`.github/workflows/deploy.yml`)
+- **CI Deploy**: Pushing to `main` triggers `.github/workflows/deploy.yml`, which deploys directly to Vercel production via Vercel CLI using the `VERCEL_TOKEN` repository secret.
+- **No Duplicate Git Auto-Deploys**: `vercel.json` sets `"git": { "deploymentEnabled": false }` so Vercel's built-in GitHub App does not trigger duplicate builds alongside GitHub Actions.
 
-### How It Works
+### IndexNow Automation (`.github/workflows/indexnow.yml`)
+AI Founders Talk integrates with the official [IndexNow protocol](https://www.indexnow.org/) to notify participating search engines (Microsoft Bing, Yandex, Seznam, Naver) whenever `main` is updated:
 
-1. **Vercel Deployment Trigger**: Successful production deployments emit a `repository_dispatch` event (`vercel.deployment.success` / `vercel.deployment.promoted`) to GitHub Actions.
-2. **Strict Production Filtering**: The workflow verifies that the deployment target is `production`, belongs to `ai-founders-talk`, and was built from the `main` branch. Non-production and preview deployments are cleanly skipped.
-3. **Change Detection & URL Mapping**: The workflow computes the Git diff against the previous successfully deployed commit (`INDEXNOW_LAST_SUBMITTED_SHA`). Added, modified, deleted, and renamed MDX articles/interviews/resources as well as affected static application routes are mapped to canonical HTTPS URLs (`https://www.aifounderstalk.com/...`).
-4. **Official Protocol Submission**: Changed URLs are submitted in batches of up to 10,000 via JSON POST to `https://api.indexnow.org/indexnow` using the site's permanent root verification key.
-5. **Durable Idempotency & Retries**: The processed commit cursor is stored in the GitHub repository variable `INDEXNOW_LAST_SUBMITTED_SHA`. It advances only after IndexNow acknowledges receipt (HTTP 200 or HTTP 202). HTTP 202 indicates that the submission was accepted while key verification is pending asynchronously; it is never logged or treated as confirmed indexing. Temporary rate limits (HTTP 429) and server errors (HTTP 5xx) retry automatically with bounded exponential backoff.
+1. **Push / Manual Trigger**: Triggers automatically on `push` to `main` (or manually via `workflow_dispatch`).
+2. **Deploy & Key Verification**: Waits for the Vercel production deployment to finish and confirms `https://www.aifounderstalk.com/98691b408f39471596f62b575f744a90.txt` serves the active key.
+3. **Sitemap Submission**: Fetches `https://www.aifounderstalk.com/sitemap.xml` and submits all canonical URLs via JSON POST to `https://api.indexnow.org/indexnow` (accepting HTTP 200 or 202). No `INDEXNOW_GH_TOKEN` or repository variable is required.
 
 ### Verification Key
 
@@ -210,10 +212,10 @@ AI Founders Talk integrates with the official [IndexNow protocol](https://www.in
 - **Public Verification URL**: `https://www.aifounderstalk.com/98691b408f39471596f62b575f744a90.txt`
 - The key is permanent and must not be rotated on routine builds.
 
-### Testing Commands
+### Testing Commands (Local IndexNow Library)
 
 ```bash
-# Run automated IndexNow test suite (35 assertions, dry-run only, zero real API calls)
+# Run automated IndexNow test suite (46 assertions, dry-run only, zero real API calls)
 npm run test:indexnow
 
 # Detect changed URLs between commits or for specific files
@@ -222,25 +224,6 @@ node scripts/indexnow-detect-changes.mjs --files "content/articles/what-is-aeo-a
 # Run submission dispatcher in dry-run mode
 node scripts/indexnow-submit.mjs --dry-run --sha HEAD --since HEAD~1
 ```
-
-### One-Time Manual Setup (Post-Implementation)
-
-Complete the following one-time configuration steps:
-
-1. **Verify Key Deployment**: After deploying, confirm that `https://www.aifounderstalk.com/98691b408f39471596f62b575f744a90.txt` returns HTTP 200 with the exact 32-character key.
-2. **Vercel GitHub Integration (Repository Dispatch)**: Ensure the GitHub repository (`MunishGuleria/AIFoundersTalk`) is connected to the Vercel project (`ai-founders-talk`). When linked via the official Vercel for GitHub integration, Vercel automatically dispatches repository events (`vercel.deployment.success` and `vercel.deployment.promoted`) to GitHub Actions upon production deployment completion. *(Note: There is no separate "Deployment Events" toggle in Vercel settings; the GitHub repository connection itself enables these dispatches).*
-3. **Configure GitHub Repository Variable**: In GitHub repository Settings → **Secrets and variables** → **Actions** → **Variables** tab:
-   - Create variable: `INDEXNOW_LAST_SUBMITTED_SHA`
-   - Set value to the currently deployed production commit SHA (e.g. `c00a781d4a899a7b0559eb95df4a7eb06e890c2a`).
-   - *Note: If left empty, the first automated run will safely initialize the baseline cursor to the latest deployment commit without bulk-submitting historical URLs.*
-4. **Configure GitHub Actions Secret (`INDEXNOW_GH_TOKEN`)**: In GitHub repository Settings → **Secrets and variables** → **Actions** → **Secrets** tab:
-   - Secret Name: `INDEXNOW_GH_TOKEN`
-   - Token Type: GitHub fine-grained Personal Access Token (PAT) or GitHub App installation token.
-   - Resource Owner / Repository Access: Restricted strictly to `MunishGuleria/AIFoundersTalk`.
-   - Permissions: Repository permissions → **Variables: Read and write** (minimum required permission to update repository variables via the GitHub REST API).
-   - *Important: Do not create or configure this token until you have reviewed the implementation.*
-5. **Execute a Controlled Test**: Go to GitHub Actions → **IndexNow Production Deployment Notifier** → click **Run workflow**, check `dry_run: true`, and inspect the output logs to confirm changed URLs are detected, the key is masked, and the cursor update logic is verified.
-6. **Verify in Bing Webmaster Tools**: In [Bing Webmaster Tools](https://www.bing.com/webmasters) under **IndexNow**, verify that recent submissions and key validation status appear. *(Note: IndexNow acceptance confirms receipt, not instant indexing).*
 
 ---
 
@@ -260,4 +243,4 @@ Complete the following one-time configuration steps:
 - **No RSS/Gemini Ingestion Pipeline**: Ingestion and automated AI synthesis pipelines are excluded in V1.
 - **Hacker News Dynamic Source Only**: Dynamic trending content is limited to Hacker News via server-side Algolia API fetch.
 - **No Automated Broadcasts**: Welcome emails and subscriber storage are active in V1; scheduled newsletter campaigns and bulk digest workflows are deferred.
-- **DNS / Domain Verification Deferred**: Real domain DNS configuration for `aifounderstalk.com` is deferred until DNS management access is available.
+- **Production Domain Live**: `https://www.aifounderstalk.com` is live and verified, with `https://aifounderstalk.com` permanently redirecting (HTTP 308) to `https://www.aifounderstalk.com`.

@@ -8,7 +8,7 @@ import { PaginatedArticleList } from "@/components/PaginatedArticleList";
 import { generateListingMetadata } from "@/lib/metadata";
 
 export const metadata = generateListingMetadata(
-  "Resources — Practical Resources for Founders & Operators",
+  "Resources — B2B AI Guides & Benchmarks",
   "Evergreen tool comparisons, buyer guides, capability matrices, and benchmark frameworks built for revenue leaders and technical B2B founders.",
   "/resources"
 );
