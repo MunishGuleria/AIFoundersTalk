@@ -1,7 +1,7 @@
 // ISR Revalidation: 1 hour for aggregation & listing pages
 export const revalidate = 3600;
 
-import { getAllContent } from "@/lib/content";
+import { getAllContent, getContentByPillar } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { PaginatedArticleList } from "@/components/PaginatedArticleList";
@@ -26,9 +26,9 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
   const params = await searchParams;
   const activePillar = params.pillar as PillarKey | undefined;
 
-  const allArticles = getAllContent("articles", {
-    pillar: activePillar,
-  });
+  const allArticles = activePillar
+    ? getContentByPillar(activePillar)
+    : getAllContent("articles");
 
   const PAGE_SIZE = 12;
   const totalCount = allArticles.length;

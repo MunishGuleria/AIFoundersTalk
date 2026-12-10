@@ -225,19 +225,63 @@ export function getAllContentMixed(options?: {
   return sorted;
 }
 
+const PILLAR_ALIASES: Record<string, string> = {
+  "crm-strategy": "crm-pipeline",
+  "ai-tools": "tool-guides",
+};
+
+const RELATED_STOP_WORDS = new Set([
+  "about", "after", "and", "are", "best", "can", "for", "from", "guide", "how",
+  "into", "more", "most", "new", "not", "our", "out", "over", "that", "the",
+  "their", "them", "they", "this", "use", "using", "what", "when", "where",
+  "why", "with", "without", "your", "2025", "2026", "2027",
+]);
+
+function normalizePillarKey(pillar?: string): string {
+  if (!pillar) return "";
+  return PILLAR_ALIASES[pillar] || pillar;
+}
+
+function extractTopicKeywords(meta: ContentMeta): Set<string> {
+  const combined = [meta.title || "", meta.excerpt || "", ...(meta.tags || [])]
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ");
+
+  const keywords = new Set<string>();
+  for (const token of combined.split(/[\s-]+/)) {
+    if (token.length >= 3 && !RELATED_STOP_WORDS.has(token)) {
+      keywords.add(token);
+    }
+  }
+  return keywords;
+}
+
 export function getRelatedContent(current: ContentMeta, limit: number = 4): ContentMeta[] {
   const all = getAllContentMixed().filter((item) => item.slug !== current.slug);
+  const currentPillar = normalizePillarKey(current.pillar);
   const currentTagsSet = new Set((current.tags || []).map((t) => t.toLowerCase()));
+  const currentKeywords = extractTopicKeywords(current);
 
   const scored = all.map((item) => {
     let score = 0;
-    if (item.pillar === current.pillar) score += 3;
+    const itemPillar = normalizePillarKey(item.pillar);
+    if (currentPillar && itemPillar === currentPillar) score += 4;
     if (item.type === current.type) score += 1;
     for (const tag of item.tags || []) {
       if (currentTagsSet.has(tag.toLowerCase())) {
-        score += 2;
+        score += 3;
       }
     }
+    const itemKeywords = extractTopicKeywords(item);
+    let keywordMatches = 0;
+    for (const kw of itemKeywords) {
+      if (currentKeywords.has(kw)) {
+        keywordMatches += 1;
+        if (keywordMatches >= 5) break;
+      }
+    }
+    score += keywordMatches;
     return { item, score };
   });
 

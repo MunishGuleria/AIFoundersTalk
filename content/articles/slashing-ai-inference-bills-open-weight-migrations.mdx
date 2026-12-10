@@ -1,0 +1,96 @@
+---
+title: "Slashing AI Inference Bills by 50%–90%: What Founders Can Learn from Enterprise Open-Weight Migrations"
+slug: "slashing-ai-inference-bills-open-weight-migrations"
+pillar: "tool-guides"
+author: "editorial-team"
+publishedAt: "2026-12-10"
+updatedAt: "2026-12-10"
+excerpt: "How Revolut, Coinbase, and DoorDash cut AI coding and search costs by 50% to 98%—and when startups should move repetitive workloads from commercial APIs to open-weight models."
+coverImage: "/images/articles/slashing-ai-inference-bills-open-weight-migrations-cover.jpg"
+coverImageAlt: "Startup engineering and finance leads reviewing cloud AI infrastructure metrics on a laptop in a glass-walled office at dusk."
+coverImageSource: "original"
+imageCredit: "Editorial Graphic via Canva AI"
+imageCreditUrl: "/articles/slashing-ai-inference-bills-open-weight-migrations"
+imageLicense: "Editorial Rights Reserved"
+tags:
+  - "ai-inference"
+  - "open-weight-models"
+  - "unit-economics"
+  - "qwen4"
+  - "ai-tools"
+featured: true
+citations:
+  - url: "https://www.techradar.com/pro/we-were-highly-skeptical-about-the-cost-of-ai-revolut-reveals-it-cut-ai-coding-costs-by-cutting-out-claude-entirely"
+    title: "TechRadar — Revolut reveals it cut AI coding costs by cutting out Claude entirely (4 Nov 2026)"
+    sourceName: "TechRadar"
+  - url: "https://roboforex.com/blog/analysis/open-source-vs-closed-source-ai/"
+    title: "RoboForex — Open Source vs Closed Source AI: Who Keeps the Revenue? (Nov 2026)"
+    sourceName: "RoboForex"
+  - url: "https://www.forbesindia.com/global-game/cross-border/ai-is-proving-to-be-an-expensive-employee-but-theres-help-2-article/3000287"
+    title: "Forbes India — AI is proving to be an expensive employee, but there's help (Nov 2026)"
+    sourceName: "Forbes India"
+  - url: "https://dailyai.report/story/06985362-539e-44ea-a916-49927e6350fa"
+    title: "Daily AI Report — Analytics India Magazine roundup of 14 enterprise AI deployments (8 Dec 2026)"
+    sourceName: "Daily AI Report"
+  - url: "https://www.marktechpost.com/2026/12/04/alibaba-qwen4-35b-a3b-open-weight-moe-1m-context/"
+    title: "MarkTechPost — Alibaba Releases Qwen4-35B-A3B: Open-Weight MoE Model With 1M Context (4 Dec 2026)"
+    sourceName: "MarkTechPost"
+  - url: "https://www.unite.ai/cohere-releases-open-weight-transcribe-2-models-with-word-timestamps/"
+    title: "Unite.AI — Cohere Releases Open-Weight Transcribe 2 Models With Word Timestamps (7 Dec 2026)"
+    sourceName: "Unite.AI"
+  - url: "https://www.aboutamazon.com/amazon-ergo"
+    title: "About Amazon — Introducing Amazon Ergo"
+    sourceName: "About Amazon"
+  - url: "https://www.govconwire.com/articles/aws-amazon-ergo-open-weight-model-bedrock-agentic-ai"
+    title: "GovCon Wire — AWS Launches Open Weight Amazon Ergo Model (Dec 2026)"
+    sourceName: "GovCon Wire"
+---
+
+For two years, building AI features followed a simple default: call the best commercial API and worry about the bill later. Some of the biggest names in tech have now done that worrying, and their numbers are hard to ignore. For a startup, where AI costs come straight out of gross margin, these case studies are worth a close look.
+
+## The anatomy of a 90% cost drop
+
+Revolut is the headline case. In October 2026, Revolut said it had moved about 2,000 engineers from Claude Code to an open model on its own servers and cut its AI coding bill by roughly 90%. It runs GLM-5.3, an open-weight model from Z.ai, on 56 Nvidia B200 GPUs. Usage didn't drop either. By Revolut's own measures, coding time improved 60% and lead time 70%.
+
+Coinbase took a lighter route. It cut its AI spending roughly in half by routing simple tasks like basic programming to cheaper models, and it also used cheaper defaults and caching. Employees and their managers get a regular report showing how much they spent on models.
+
+DoorDash went further on one workflow. A December 8 roundup of 14 companies by Analytics India Magazine reported that DoorDash reduced its LLM search costs by 98% with a smaller model.
+
+None of these companies dropped frontier models. DoorDash still keeps a frontier model for tougher tasks. They simply stopped using the most expensive model for everything.
+
+<Image
+  src="/images/articles/open-weight-inference-cost-migration.jpg"
+  alt="Diagram illustrating enterprise migration from high-cost proprietary APIs through model routing switches to compact open-weight inference, reducing token costs by 50% to 90%."
+/>
+
+## Which December releases fit a startup stack
+
+Three releases this month are worth testing:
+
+- **Alibaba Qwen4-35B-A3B (Dec 4).** Weights are on Hugging Face under Apache 2.0, and the model activates about 3B parameters per token. Checkpoints ship in formats including GGUF, so it can run on a strong workstation as well as on servers. It's a good candidate for coding helpers and internal agents.
+- **Cohere Transcribe 2 and Transcribe 2 Nano (Dec 7).** These are open-weight speech-recognition models covering 14 languages, and the Apache 2.0 license allows commercial self-hosting. On Cohere's own figures, Transcribe 2's word error rate is 4.39% across seven public English datasets, and Nano's is 5.22%. For a sales-tech product, that makes call transcription possible without a per-minute bill.
+- **Amazon Ergo (Dec 1).** At 1.1 trillion parameters, this is not a laptop model. On Amazon Bedrock, though, it costs $1 per million input tokens and $3 per million output tokens. CNBC reported that it gives AWS customers a US-made open-weight option as businesses weigh possible US restrictions on Chinese AI models.
+
+## The build-vs.-API decision
+
+| Stay on a commercial API when… | Move to open weights when… |
+|---|---|
+| You're still finding product-market fit | One workflow drives most of your AI bill |
+| Volume is low and unpredictable | The task is repetitive: code review, transcription, search, tagging |
+| The task needs top-tier reasoning | Customer data must stay in your own cloud |
+| Nobody on the team can run inference | Investors are asking about gross margin |
+
+There's also a middle path: hosted open weights on Bedrock or a similar provider. You get open-model pricing without managing GPUs. Self-hosting is a real commitment, and Revolut needed 56 top-end GPUs to make it work.
+
+Start where Coinbase started, by measuring spend per team and per workflow. You can't route work you can't see, and in most startups two or three workflows make up most of the bill.
+
+## Sources & Further Reading
+
+- [TechRadar — "Revolut reveals it cut AI coding costs by cutting out Claude entirely" (4 Nov 2026)](https://www.techradar.com/pro/we-were-highly-skeptical-about-the-cost-of-ai-revolut-reveals-it-cut-ai-coding-costs-by-cutting-out-claude-entirely)
+- [RoboForex — "Open Source vs Closed Source AI: Who Keeps the Revenue?" (Revolut GPU and productivity figures, Nov 2026)](https://roboforex.com/blog/analysis/open-source-vs-closed-source-ai/)
+- [Forbes India — "AI is proving to be an expensive employee, but there's help" (Nov 2026)](https://www.forbesindia.com/global-game/cross-border/ai-is-proving-to-be-an-expensive-employee-but-theres-help-2-article/3000287)
+- [Daily AI Report — Analytics India Magazine roundup (8 Dec 2026)](https://dailyai.report/story/06985362-539e-44ea-a916-49927e6350fa)
+- [MarkTechPost — "Alibaba Releases Qwen4-35B-A3B: Open-Weight MoE Model With 1M Context" (4 Dec 2026)](https://www.marktechpost.com/2026/12/04/alibaba-qwen4-35b-a3b-open-weight-moe-1m-context/)
+- [Unite.AI — "Cohere Releases Open-Weight Transcribe 2 Models With Word Timestamps" (7 Dec 2026)](https://www.unite.ai/cohere-releases-open-weight-transcribe-2-models-with-word-timestamps/)
+- [About Amazon — "Introducing Amazon Ergo" (pricing)](https://www.aboutamazon.com/amazon-ergo)
+- [GovCon Wire — "AWS Launches Open Weight Amazon Ergo Model" (Dec 2026)](https://www.govconwire.com/articles/aws-amazon-ergo-open-weight-model-bedrock-agentic-ai)

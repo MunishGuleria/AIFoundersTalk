@@ -18,8 +18,16 @@ const NewsletterStrip = dynamic(
 );
 
 export default async function HomePage() {
-  const featured = getAllContentMixed({ featured: true, limit: 1 });
   const latest = getAllContentMixed({ limit: 6 });
+  const featuredCandidates = getAllContentMixed({ featured: true, limit: 1 });
+  const featured =
+    featuredCandidates.length > 0 &&
+    latest.length > 0 &&
+    latest[0].publishedAt > featuredCandidates[0].publishedAt
+      ? [latest[0]]
+      : featuredCandidates.length > 0
+        ? featuredCandidates
+        : latest.slice(0, 1);
   let trendingStartups: import("@/lib/fetchHackerNews").TrendingItem[] = [];
 
   try {

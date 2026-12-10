@@ -86,7 +86,9 @@ export default async function ResourcePage({
   const author = getAuthor(meta.author);
   const pillar = getPillar(meta.pillar);
 
-  const related = getRelatedContent(meta, 4);
+  const relatedPool = getRelatedContent(meta, 6);
+  const sidebarRelated = relatedPool.slice(0, 4);
+  const nextReads = relatedPool.length > 4 ? relatedPool.slice(4, 6) : relatedPool.slice(0, 2);
   const unlinkedCitations = getUnlinkedCitations(meta.citations, content);
 
   return (
@@ -121,7 +123,7 @@ export default async function ResourcePage({
               <SidebarTrendingWidget />
 
               {/* Recommended & Related Resource Guides Widget */}
-              <RelatedArticles articles={related} layout="sidebar" title="Related Guides" />
+              <RelatedArticles articles={sidebarRelated} layout="sidebar" title="Related Guides" />
 
               {/* Newsletter CTA */}
               <SidebarNewsletterWidget />
@@ -306,7 +308,7 @@ export default async function ResourcePage({
           )}
 
           {/* Bottom Contextual Related Articles */}
-          <RelatedArticles articles={related} layout="grid" title="Related Tool Comparisons" />
+          <RelatedArticles articles={nextReads} layout="grid" title="Related Tool Comparisons" />
         </ArticleLayout>
       </div>
     </>

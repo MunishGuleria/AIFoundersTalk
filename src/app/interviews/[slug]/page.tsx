@@ -71,7 +71,9 @@ export default async function InterviewDetailPage({ params }: PageProps) {
   const author = getAuthor(meta.author);
   const pillar = getPillar(meta.pillar);
 
-  const related = getRelatedContent(meta, 4);
+  const relatedPool = getRelatedContent(meta, 6);
+  const sidebarRelated = relatedPool.slice(0, 4);
+  const nextReads = relatedPool.length > 4 ? relatedPool.slice(4, 6) : relatedPool.slice(0, 2);
   const unlinkedCitations = getUnlinkedCitations(meta.citations, content);
 
   return (
@@ -106,7 +108,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
               <SidebarTrendingWidget />
 
               {/* Recommended & Related Interviews Widget */}
-              <RelatedArticles articles={related} layout="sidebar" title="Related Talks" />
+              <RelatedArticles articles={sidebarRelated} layout="sidebar" title="Related Talks" />
 
               {/* Newsletter CTA */}
               <SidebarNewsletterWidget />
@@ -291,7 +293,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
           )}
 
           {/* Bottom Contextual Related Articles */}
-          <RelatedArticles articles={related} layout="grid" title="More Founder Stories" />
+          <RelatedArticles articles={nextReads} layout="grid" title="More Founder Stories" />
         </ArticleLayout>
       </div>
     </>
