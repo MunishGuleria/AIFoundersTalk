@@ -1,5 +1,20 @@
 [
   {
+    "title": "Agentic Commerce Is Live: How B2B & E-Commerce Founders Prepare for AI-Driven Buying",
+    "slug": "agentic-commerce-b2b-founders-ai-buying",
+    "pillar": "competitive-intelligence",
+    "excerpt": "AI agents are moving from product discovery into B2B and e-commerce transactions via ACP and UCP. Learn the five operational steps founders need to stay findable and transactable.",
+    "tags": [
+      "agentic-commerce",
+      "aeo",
+      "b2b-ecommerce",
+      "ai-agents",
+      "ucp"
+    ],
+    "type": "article",
+    "publishedAt": "2026-12-15"
+  },
+  {
     "title": "Slashing AI Inference Bills by 50%–90%: What Founders Can Learn from Enterprise Open-Weight Migrations",
     "slug": "slashing-ai-inference-bills-open-weight-migrations",
     "pillar": "tool-guides",
