@@ -283,6 +283,7 @@ export default async function ArticlePage({
             <MDXRemote
               source={content}
               options={{
+                blockJS: false,
                 mdxOptions: {
                   remarkPlugins: [remarkGfm],
                 },

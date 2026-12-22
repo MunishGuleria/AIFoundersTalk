@@ -219,6 +219,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
             <MDXRemote
               source={content}
               options={{
+                blockJS: false,
                 mdxOptions: {
                   remarkPlugins: [remarkGfm],
                 },

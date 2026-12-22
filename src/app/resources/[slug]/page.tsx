@@ -234,6 +234,7 @@ export default async function ResourcePage({
             <MDXRemote
               source={content}
               options={{
+                blockJS: false,
                 mdxOptions: {
                   remarkPlugins: [remarkGfm],
                 },
