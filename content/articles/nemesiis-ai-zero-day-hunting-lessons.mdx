@@ -1,0 +1,147 @@
+---
+title: "Autonomous AI Zero-Day Hunting: How Models Just Found Critical Flaws Like \"NemesIIS\""
+seoTitle: "AI Zero-Day Hunting: Lessons From NemesIIS"
+slug: "nemesiis-ai-zero-day-hunting-lessons"
+pillar: "news-digest"
+author: "editorial-team"
+publishedAt: "2026-12-22"
+updatedAt: "2026-12-22"
+excerpt: "From AI-assisted discovery of Microsoft's NemesIIS flaw to automated exploit pipelines, vulnerability hunting is accelerating. Here is what B2B founders must change."
+coverImage: "/images/articles/nemesiis-ai-zero-day-hunting-cover.jpg"
+coverImageAlt: "A technician slides an ageing rack server with a red fault light out of a data centre rack, beside a laptop showing code."
+coverImageSource: "ai-generated"
+imageCredit: "Original Graphic by AI Founders Talk"
+imageCreditUrl: "/articles/nemesiis-ai-zero-day-hunting-lessons"
+imageLicense: "Editorial Rights Reserved"
+tags:
+  - "ai-security"
+  - "zero-day"
+  - "nemesiis"
+  - "cybersecurity"
+  - "devops"
+featured: false
+citations:
+  - url: "https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/"
+    title: "BleepingComputer — NemesIIS flaw exposes Microsoft IIS servers to zero-click attacks"
+    sourceName: "BleepingComputer"
+  - url: "https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/"
+    title: "BleepingComputer — Trend Micro discloses data breach after NemesIIS attacks"
+    sourceName: "BleepingComputer"
+  - url: "https://www.nacionale.com/en/articles/was-nemesiis-found-by-ai-who-discovered-adam-kues-searchlight-cyber-openai-daybreak"
+    title: "Nacionale — Was NemesIIS found by AI? Who discovered it and how OpenAI Daybreak helped"
+    sourceName: "Nacionale"
+  - url: "https://www.picussecurity.com/resource/blog/how-ai-finds-critical-web-server-zero-days-nemesiis-and-artex"
+    title: "Picus Security — How AI Finds Critical Web Server Zero-Days: NemesIIS and ARTEX"
+    sourceName: "Picus Security"
+  - url: "https://www.cybersecuritydive.com/news/attackers-critical-microsoft-vulnerability-hours-disclosure/876837/"
+    title: "Cybersecurity Dive — Attackers pounce on critical Microsoft vulnerability within hours of disclosure"
+    sourceName: "Cybersecurity Dive"
+  - url: "https://openai.com/index/a-thousand-fewer-paths-to-root/"
+    title: "OpenAI — A thousand fewer paths to root"
+    sourceName: "OpenAI"
+  - url: "https://thenewstack.io/gemini-titanium-cybersecurity-model/"
+    title: "The New Stack — Gemini Titanium found 100+ zero-days in 48 hours"
+    sourceName: "The New Stack"
+  - url: "https://www.forescout.com/?p=112414"
+    title: "Forescout — AI security testing agents and Project Glasswing"
+    sourceName: "Forescout"
+  - url: "https://infosecurity-magazine.com/news/ai-models-rapid-gains/"
+    title: "Infosecurity Magazine — Commercial AI Models Show Rapid Gains in Vulnerability Research"
+    sourceName: "Infosecurity Magazine"
+  - url: "https://unit42.paloaltonetworks.com/?p=183957"
+    title: "Unit 42 — The Frontier AI Vulnerability Burst"
+    sourceName: "Palo Alto Networks Unit 42"
+---
+
+On December 8, Microsoft released a patch for a critical flaw in its Internet Information Services (IIS) web server. Within less than 24 hours, attackers were already exploiting it in the wild. Widespread campaigns soon followed, targeting exposed servers to harvest credentials and drop ransomware and other malware. Even major security vendors were not immune: Trend Micro disclosed a data breach after threat actors abused the vulnerability, now tracked as **NemesIIS**.
+
+On its own, a critical IIS bug would be a serious operations story. What turns NemesIIS into a watershed moment for software founders is how it was uncovered—and how quickly AI is compressing the gap between code review, disclosure, and active exploitation.
+
+<StatGrid
+  stats={[
+    { value: "< 24 hrs", label: "Patch to Exploitation", context: "NemesIIS active attacks (Dec 2026)" },
+    { value: "100+", label: "Zero-Days in 48 Hours", context: "Google Gemini Titanium early access" },
+    { value: "948", label: "LPE Exploits Generated", context: "OpenAI kernel pipeline (Nov 2026)" },
+    { value: "100% / 50%", label: "Research / Exploit Rate", context: "Forescout 50-model 2026 study" },
+  ]}
+/>
+
+## Where AI-Assisted Hunting Ends and Autonomy Begins
+
+Headlines have been quick to frame NemesIIS as "AI hacking Microsoft on its own." The actual technical record is more nuanced, and that distinction matters for how engineering teams plan their defenses.
+
+The flaw was discovered by Adam Kues of Searchlight Cyber's offensive security team using OpenAI's Daybreak models. Security researcher Kevin Beaumont described NemesIIS as *"the first real and impactful AI assisted security vulnerability."* In a December 9 technical write-up, Kues emphasized that the work grew out of a month-long, focused review of IIS where he selected the target and guided the models, noting that current systems *"still require a lot of handhold[ing]."*
+
+What AI changed was leverage over a mature codebase. IIS is decades old and has been audited by human researchers for years. Kues noted that NemesIIS is *"entirely logic-based and does not rely on memory corruption."* Logic bugs—where individual functions behave as written, yet rules interact in an unintended way—are notoriously easy for tired human reviewers to overlook, and well suited for a model scanning large volumes of code alongside an experienced researcher.
+
+The blast radius is wide because legacy enterprise software still leans heavily on IIS. A single unauthenticated HTTP request can trigger the flaw against classic deployments such as Microsoft Exchange, Remote Desktop Web Access, and Citrix portals.
+
+<Callout type="warning" title="Stack Boundary: Classic IIS vs. Modern .NET">
+  While classic IIS-backed enterprise applications (Exchange, RD Web Access, Citrix portals) are exposed to single-request zero-click attacks, <strong>ASP.NET Core and .NET 5 and later are not affected</strong>.
+</Callout>
+
+## From Assisted Discovery to Automated Pipelines
+
+While NemesIIS itself required human direction, a wave of December announcements shows how rapidly vulnerability hunting and exploit generation are moving toward end-to-end automation:
+
+- **Automated kernel triage at OpenAI:** In a November 4 disclosure, OpenAI detailed an automated pipeline that flagged and analyzed 2,308 candidate Linux kernel issues, dynamically reproduced 1,724 vulnerabilities, and generated 948 local privilege escalation exploits. Human researchers still sat at the end of the workflow to verify findings and coordinate patches.
+- **48-hour zero-day sprints with Google:** Five researchers and security groups given early access to Google's Gemini Titanium model uncovered and reported more than 100 zero-day vulnerabilities in just 48 hours.
+- **Frontier scanning at Anthropic:** Anthropic's restricted Project Glasswing initiative, powered by a non-public frontier model, has already surfaced thousands of zero-day bugs across major operating systems and web browsers.
+- **Rapid capability gains across off-the-shelf models:** In benchmarks of 50 models by Forescout's Vedere Labs, 55% failed basic vulnerability research and 93% failed exploit development just a year earlier. In 2026, every tested model completed vulnerability research tasks, and half could build working exploits autonomously.
+- **Machine-speed exploitation in the wild:** Reporting on the NemesIIS wave, Picus Security highlighted attackers pairing the flaw with ARTEX, an open-source AI pentesting framework that automates scanning, payload crafting, and relay switching at machine speed.
+
+<DataTable
+  title="2026 AI Vulnerability Discovery & Exploitation Benchmarks"
+  subtitle="Comparison of verified public disclosures and model benchmarks cited in this report"
+  columns={["Program / Benchmark", "Scale & Verified Output", "Human Role", "Primary Focus"]}
+  rows={[
+    ["Searchlight Cyber + OpenAI Daybreak", "Discovered critical Microsoft IIS logic flaw (NemesIIS)", "Researcher-led (1-month review)", "Enterprise web server logic"],
+    ["OpenAI Kernel Pipeline (Nov 2026)", "2,308 findings, 1,724 reproduced, 948 LPE exploits", "Human review & patch coordination", "Linux kernel"],
+    ["Google Gemini Titanium", "100+ zero-days found in 48 hours", "5 early-access security researchers", "Multi-target zero-day sprint"],
+    ["Anthropic Project Glasswing", "Thousands of zero-days surfaced (non-public)", "Restricted frontier program", "OS & web browsers"],
+    ["Forescout Vedere Labs (50 Models)", "100% pass research; 50% build working exploits", "Autonomous benchmark suite", "Year-over-year model capability"],
+  ]}
+  caption="In 2025, 55% of tested models failed basic vulnerability research and 93% failed exploit development; by 2026, all 50 passed research tasks."
+  sourceLabel="BleepingComputer, OpenAI, The New Stack, Forescout & Infosecurity Magazine"
+/>
+
+## What Founders and Engineering Leaders Should Change Now
+
+For a B2B startup, the immediate takeaway isn't that an autonomous agent will breach your product tomorrow. It is that **the window between a patch shipping and mass exploitation has collapsed from weeks to hours.** When a vendor releases an update, attackers can diff the old and new binaries immediately—and as Palo Alto Networks' Unit 42 warns, threat actors no longer need frontier-lab access to reverse-engineer patches and build working exploits automatically.
+
+That reality breaks four habits many growing software companies still rely on:
+
+1. **Move critical patching from monthly sprints to days.** If your product, customer environments, or internal back-office tools depend on older frameworks, waiting for the next sprint cycle is too slow. NemesIIS went from public patch to active exploitation in under a day.
+2. **Audit inherited and third-party legacy dependencies.** Startups routinely pick up older servers through acquisitions, enterprise customer integrations, or vendor-hosted portals. Mature, widely deployed software is precisely where AI-assisted auditing is finding high-impact logic bugs first.
+3. **Run AI-assisted security review on your own pull requests.** The same capability works defensively. Small engineering teams can now run model-assisted logic and architecture reviews across their own repositories before release, catching subtle edge cases that busy human reviewers miss.
+4. **Prepare for faster external vulnerability reports.** As more researchers adopt AI-assisted tooling, valid bug reports will arrive more frequently. Publish a clear security contact, define a fast triage SLA, and streamline your hotfix and customer-notification workflow.
+
+<VisualFlowchart
+  title="Founder Security Cadence for the AI Zero-Day Era"
+  subtitle="Four operational shifts to match machine-speed patch reverse-engineering"
+  steps={[
+    { number: "1", title: "Inventory Legacy Stacks", subtitle: "Map inherited IIS, classic .NET, and third-party vendor portals", timeline: "Day 1" },
+    { number: "2", title: "AI PR Logic Review", subtitle: "Run model-assisted architecture and logic checks before release", timeline: "Every PR" },
+    { number: "3", title: "Patch Within Days", subtitle: "Replace monthly patch windows with rapid out-of-band rollouts", timeline: "< 48 hrs" },
+    { number: "4", title: "Fast Triage & Advisories", subtitle: "Maintain a public security contact and clear customer hotfix SLA", timeline: "Continuous" },
+  ]}
+/>
+
+## Balancing Human Judgment With Machine Speed
+
+It is tempting to cast NemesIIS as proof that software has replaced human security researchers. The real lesson points in a more practical direction: an experienced researcher picked a high-value target, steered the models through complex logic, and validated the exploitability—while the models multiplied his speed and reach.
+
+For founders, the operational bar has shifted. Skilled defenders and attackers equipped with AI can now uncover serious flaws in battle-tested code in weeks and weaponize patches in hours. Your engineering and security cadence has to move at the same pace.
+
+## Sources & Further Reading
+
+- [BleepingComputer — NemesIIS flaw exposes Microsoft IIS servers to zero-click attacks](https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/)
+- [BleepingComputer — Trend Micro discloses data breach after NemesIIS attacks](https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/)
+- [Nacionale — Was NemesIIS found by AI? Who discovered it and how OpenAI Daybreak helped](https://www.nacionale.com/en/articles/was-nemesiis-found-by-ai-who-discovered-adam-kues-searchlight-cyber-openai-daybreak)
+- [Picus Security — How AI Finds Critical Web Server Zero-Days: NemesIIS and ARTEX](https://www.picussecurity.com/resource/blog/how-ai-finds-critical-web-server-zero-days-nemesiis-and-artex)
+- [Cybersecurity Dive — Attackers pounce on critical Microsoft vulnerability within hours of disclosure](https://www.cybersecuritydive.com/news/attackers-critical-microsoft-vulnerability-hours-disclosure/876837/)
+- [OpenAI — A thousand fewer paths to root](https://openai.com/index/a-thousand-fewer-paths-to-root/)
+- [The New Stack — Gemini Titanium found 100+ zero-days](https://thenewstack.io/gemini-titanium-cybersecurity-model/)
+- [Forescout — AI security testing agents](https://www.forescout.com/?p=112414)
+- [Infosecurity Magazine — Commercial AI Models Show Rapid Gains](https://infosecurity-magazine.com/news/ai-models-rapid-gains/)
+- [Unit 42 — The Frontier AI Vulnerability Burst](https://unit42.paloaltonetworks.com/?p=183957)
