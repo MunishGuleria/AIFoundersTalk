@@ -1,5 +1,20 @@
 [
   {
+    "title": "The Credential Trap: How to Let AI Agents Work Without Handing Over the Keys to Your Company",
+    "slug": "ai-agent-credential-trap-least-privilege",
+    "pillar": "problems-solutions",
+    "excerpt": "AI agents need CRM, inbox and database access, but standing admin keys turn one bad prompt into a breach. A five-step least-privilege playbook for B2B teams.",
+    "tags": [
+      "ai-agents",
+      "ai-security",
+      "agent-identity",
+      "least-privilege",
+      "revops"
+    ],
+    "type": "article",
+    "publishedAt": "2026-12-29"
+  },
+  {
     "title": "Autonomous AI Zero-Day Hunting: How Models Just Found Critical Flaws Like \"NemesIIS\"",
     "slug": "nemesiis-ai-zero-day-hunting-lessons",
     "pillar": "news-digest",
