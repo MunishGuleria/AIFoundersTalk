@@ -5,10 +5,10 @@ export const revalidate = 86400;
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations } from "@/lib/content";
+import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations, extractFaqs } from "@/lib/content";
 import { getAuthor } from "@/lib/authors";
 import { generateArticleMetadata } from "@/lib/metadata";
-import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { ArticleJsonLd, BreadcrumbJsonLd, FaqJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getPillar } from "@/lib/taxonomy";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -145,6 +145,7 @@ export default async function ArticlePage({
         article={meta}
         authorName={author?.name || "AI Founders Talk"}
       />
+      <FaqJsonLd questions={extractFaqs(content)} url={`/articles/${meta.slug}`} />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "/" },

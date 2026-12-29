@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { Metadata } from "next";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "HTML Sitemap",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     title: "HTML Sitemap | AI Founders Talk",
     description: "Browse the complete HTML index of all published articles, founder interviews, resource guides, and AI coverage pillars on AI Founders Talk.",
     url: absoluteUrl("/sitemap"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/sitemap"),

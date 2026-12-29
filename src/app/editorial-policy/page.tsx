@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Editorial Policy",
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     description:
       "Learn about AI Founders Talk editorial standards, primary source citation rules, affiliate disclosures, and responsible AI research guidelines.",
     url: absoluteUrl("/editorial-policy"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/editorial-policy"),

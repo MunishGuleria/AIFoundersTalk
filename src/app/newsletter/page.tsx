@@ -3,6 +3,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Join the Newsletter",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     description:
       "Get one practical, plain-English AI guide in your inbox every week. Honest tool reviews, real founder stories, and zero fluff.",
     url: absoluteUrl("/newsletter"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/newsletter"),

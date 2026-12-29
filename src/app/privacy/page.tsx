@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: "Privacy Policy | AI Founders Talk",
     description: "Read the AI Founders Talk privacy policy to understand how we handle newsletter subscriptions, analytics cookies, and visitor data protection.",
     url: absoluteUrl("/privacy"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/privacy"),

@@ -7,6 +7,7 @@ import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { MicrosoftClarity } from "@/components/analytics/MicrosoftClarity";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s | AI Founders Talk",
   },
   description:
-    "Interviews, analysis, and tactical insights from AI founders and revenue leaders. Covering competitive intelligence, CRM pipeline hygiene, AEO strategy, and the tools that drive modern sales teams.",
+    "Independent publication on AI, RevOps and B2B strategy: honest tool reviews, competitive intelligence and practical guides for founders and GTM teams.",
   metadataBase: new URL(siteUrl),
   openGraph: {
     type: "website",
@@ -44,14 +45,16 @@ export const metadata: Metadata = {
     siteName: "AI Founders Talk",
     title: "AI Founders Talk | Insights on AI, GTM & Revenue Operations",
     description:
-      "Interviews, analysis, and tactical insights from AI founders and revenue leaders.",
+      "Independent publication on AI, RevOps and B2B strategy: honest tool reviews, competitive intelligence and practical guides for founders and GTM teams.",
     url: siteUrl,
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Founders Talk",
     description:
-      "Interviews, analysis, and tactical insights from AI founders and revenue leaders.",
+      "Independent publication on AI, RevOps and B2B strategy: honest tool reviews, competitive intelligence and practical guides for founders and GTM teams.",
+    images: DEFAULT_OG_IMAGES,
   },
   icons: {
     icon: [

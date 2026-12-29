@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: "Terms of Service | AI Founders Talk",
     description: "Review the AI Founders Talk terms of use covering editorial content, intellectual property, external citations, and website usage guidelines.",
     url: absoluteUrl("/terms"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/terms"),

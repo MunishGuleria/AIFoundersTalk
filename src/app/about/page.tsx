@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { DEFAULT_OG_IMAGES } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     description:
       "AI Founders Talk is a plain-English guide helping business owners, founders, and everyday professionals understand and use AI with zero confusion.",
     url: absoluteUrl("/about"),
+    images: DEFAULT_OG_IMAGES,
   },
   alternates: {
     canonical: absoluteUrl("/about"),

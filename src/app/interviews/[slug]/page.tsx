@@ -6,11 +6,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations, getFormatLabel } from "@/lib/content";
+import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations, getFormatLabel, extractFaqs } from "@/lib/content";
 import { getAuthor } from "@/lib/authors";
 import { getPillar } from "@/lib/taxonomy";
 import { generateArticleMetadata } from "@/lib/metadata";
-import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { ArticleJsonLd, BreadcrumbJsonLd, FaqJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RelatedArticles } from "@/components/RelatedArticles";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -83,6 +83,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
         article={meta}
         authorName={author?.name || "AI Founders Talk"}
       />
+      <FaqJsonLd questions={extractFaqs(content)} url={`/interviews/${meta.slug}`} />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "/" },

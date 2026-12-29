@@ -477,3 +477,58 @@ export function getUnlinkedCitations(
 
   return citations.filter((cite) => !inlineUrls.has(normalizeCitationUrl(cite.url)));
 }
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+/** Strip MDX/markdown syntax so FAQ answers are plain text for JSON-LD. */
+function toPlainText(md: string): string {
+  return md
+    .replace(/<[^>]+>/g, " ") // JSX/HTML tags
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links -> text
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/(\*\*|__|\*|_)(.*?)\1/g, "$2")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+\.\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Extract Q&A pairs from a visible "## Frequently Asked Questions" / "## FAQ"
+ * section, where each question is an H3. Only on-page content is used, so the
+ * FAQPage markup always mirrors what readers see.
+ */
+export function extractFaqs(content: string): FaqItem[] {
+  const lines = content.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s+(frequently asked questions|faqs?)\b/i.test(l.trim()));
+  if (start === -1) return [];
+
+  const faqs: FaqItem[] = [];
+  let question: string | null = null;
+  let buffer: string[] = [];
+  const flush = () => {
+    if (question) {
+      const answer = toPlainText(buffer.join("\n"));
+      if (answer) faqs.push({ question: toPlainText(question), answer });
+    }
+    buffer = [];
+  };
+
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^##\s/.test(line)) break; // next H2 ends the FAQ section
+    const h3 = line.match(/^###\s+(.+)/);
+    if (h3) {
+      flush();
+      question = h3[1].trim();
+    } else if (question) {
+      buffer.push(line);
+    }
+  }
+  flush();
+  return faqs;
+}

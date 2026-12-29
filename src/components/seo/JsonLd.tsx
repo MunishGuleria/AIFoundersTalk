@@ -5,6 +5,9 @@ import { absoluteUrl } from "@/lib/siteUrl";
 export const getOrganizationId = () => absoluteUrl("/#organization");
 export const getWebsiteId = () => absoluteUrl("/#website");
 
+const SITE_DESCRIPTION =
+  "Independent trade publication on AI, RevOps and B2B strategy: tool evaluations, competitive intelligence and practical implementation guides for founders and GTM teams.";
+
 export function OrganizationJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -18,8 +21,15 @@ export function OrganizationJsonLd() {
       url: absoluteUrl("/icon.svg"),
       caption: "AI Founders Talk",
     },
-    description:
-      "Interviews, analysis, and tactical insights from AI founders and revenue leaders.",
+    description: SITE_DESCRIPTION,
+    email: "aifounderstalk@gmail.com",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "editorial",
+      email: "aifounderstalk@gmail.com",
+      url: absoluteUrl("/about"),
+    },
+    publishingPrinciples: absoluteUrl("/editorial-policy"),
   };
 
   return (
@@ -39,8 +49,8 @@ export function WebSiteJsonLd() {
     "@id": getWebsiteId(),
     name: "AI Founders Talk",
     url: absoluteUrl("/"),
-    description:
-      "Interviews, analysis, and tactical insights from AI founders and revenue leaders.",
+    description: SITE_DESCRIPTION,
+    inLanguage: "en",
     publisher: {
       "@id": getOrganizationId(),
     },
@@ -97,9 +107,10 @@ export function ArticleJsonLd({
   const authorObj = isOrgAuthor
     ? {
         "@type": "Organization",
-        "@id": getOrganizationId(),
+        "@id": absoluteUrl("/about#editorial-team"),
         name: authorName || "AI Founders Talk Editorial",
         url: absoluteUrl("/about"),
+        parentOrganization: { "@id": getOrganizationId() },
       }
     : {
         "@type": "Person",
@@ -145,6 +156,7 @@ export function ArticleJsonLd({
     wordCount: article.wordCount,
     keywords: article.tags ? article.tags.join(", ") : undefined,
     inLanguage: "en",
+    isAccessibleForFree: true,
     ...(article.pillar && { articleSection: getPillarLabel(article.pillar) }),
     ...(formatLabel && { genre: formatLabel }),
     // Primary sources backing the piece — helps answer engines verify claims.
@@ -264,12 +276,18 @@ export function BreadcrumbJsonLd({
 
 export function FaqJsonLd({
   questions,
+  url,
 }: {
   questions: { question: string; answer: string }[];
+  /** Page path or absolute URL the visible FAQ section lives on. */
+  url?: string;
 }) {
+  if (!questions.length) return null;
+  const pageUrl = url ? (url.startsWith("http") ? url : absoluteUrl(url)) : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(pageUrl && { "@id": `${pageUrl}#faq`, url: pageUrl }),
     mainEntity: questions.map((q) => ({
       "@type": "Question",
       name: q.question,
