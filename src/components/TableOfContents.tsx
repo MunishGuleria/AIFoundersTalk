@@ -74,9 +74,9 @@ export function TableOfContents({ content }: { content: string }) {
       className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs"
       aria-label="Table of contents"
     >
-      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5 pb-2 border-b border-slate-200 font-sans">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3.5 pb-2 border-b border-slate-200 font-sans">
         In This Guide
-      </h4>
+      </h3>
       <ul className="space-y-2 text-xs sm:text-sm font-sans list-none p-0 m-0">
         {headings.map((item) => {
           const isActive = activeId === item.id;
