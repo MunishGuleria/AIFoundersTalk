@@ -49,6 +49,31 @@ export interface ContentMeta {
   featured: boolean;
   readingTime: string;
   type: "article" | "interview" | "resource";
+  /** Founder Talks provenance (interviews) — see docs/content-and-editorial-policy.md */
+  format?: string;
+  editorialLabel?: string;
+  sourcePublisher?: string;
+  sourceUrl?: string;
+  speakerName?: string;
+  speakerCompany?: string;
+}
+
+/** Reader-facing provenance labels for interview `format` values. */
+const FORMAT_LABELS: Record<string, string> = {
+  "founder-talk": "Founder Talk",
+  "sourced-interview": "Sourced Founder Interview",
+  "podcast-conversation": "Podcast Conversation",
+  "conference-talk": "Conference Talk",
+  "practitioner-perspective": "Practitioner Perspective",
+  "founder-perspectives": "Founder Perspectives",
+  "aift-original": "AI Founders Talk Original",
+};
+
+/** Explicit `editorialLabel` wins; otherwise map the `format` key. */
+export function getFormatLabel(meta: Pick<ContentMeta, "format" | "editorialLabel">): string | null {
+  if (meta.editorialLabel) return meta.editorialLabel;
+  if (!meta.format) return null;
+  return FORMAT_LABELS[meta.format] || null;
 }
 
 export interface ContentItem {
@@ -134,6 +159,12 @@ export function getContentBySlug(
     featured: Boolean(data.featured),
     readingTime: readingTimeStr,
     type: singularType,
+    format: data.format,
+    editorialLabel: data.editorialLabel,
+    sourcePublisher: data.sourcePublisher,
+    sourceUrl: data.sourceUrl,
+    speakerName: data.speakerName,
+    speakerCompany: data.speakerCompany,
   };
 
   const result = { meta, content };

@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations } from "@/lib/content";
+import { getContentBySlug, getAllSlugs, getRelatedContent, getUnlinkedCitations, getFormatLabel } from "@/lib/content";
 import { getAuthor } from "@/lib/authors";
 import { getPillar } from "@/lib/taxonomy";
 import { generateArticleMetadata } from "@/lib/metadata";
@@ -70,6 +70,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
   const { meta, content } = article;
   const author = getAuthor(meta.author);
   const pillar = getPillar(meta.pillar);
+  const formatLabel = getFormatLabel(meta);
 
   const relatedPool = getRelatedContent(meta, 6);
   const sidebarRelated = relatedPool.slice(0, 4);
@@ -116,14 +117,21 @@ export default async function InterviewDetailPage({ params }: PageProps) {
           }
         >
           <header className="mb-8">
-            {pillar && (
-              <Link
-                href={`/articles?pillar=${meta.pillar}`}
-                className="pillar-tag mb-3 inline-block no-underline"
-              >
-                <span>{pillar.shortLabel}</span>
-              </Link>
-            )}
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              {pillar && (
+                <Link
+                  href={`/articles?pillar=${meta.pillar}`}
+                  className="pillar-tag inline-block no-underline"
+                >
+                  <span>{pillar.shortLabel}</span>
+                </Link>
+              )}
+              {formatLabel && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full font-sans">
+                  {formatLabel}
+                </span>
+              )}
+            </div>
 
             <h1
               className="text-3xl sm:text-4xl font-bold mt-2 mb-4 leading-tight text-slate-900 tracking-tight"
@@ -166,12 +174,36 @@ export default async function InterviewDetailPage({ params }: PageProps) {
               <span>{meta.readingTime}</span>
             </div>
 
+            {(meta.sourcePublisher || meta.speakerName) && (
+              <p className="text-xs sm:text-sm text-slate-500 mt-3 font-sans">
+                {meta.speakerName && (
+                  <>
+                    Speaker: <strong className="text-slate-800">{meta.speakerName}</strong>
+                    {meta.speakerCompany && <> ({meta.speakerCompany})</>}
+                  </>
+                )}
+                {meta.speakerName && meta.sourcePublisher && <> &middot; </>}
+                {meta.sourcePublisher && (
+                  <>
+                    Original source:{" "}
+                    {meta.sourceUrl ? (
+                      <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-800">
+                        {meta.sourcePublisher}
+                      </a>
+                    ) : (
+                      meta.sourcePublisher
+                    )}
+                  </>
+                )}
+              </p>
+            )}
+
             <ShareButtons title={meta.title} excerpt={meta.excerpt} path={`/interviews/${meta.slug}`} />
           </header>
 
           {/* Cover Image */}
           {meta.coverImage && (
-            <figure className="mb-8">
+            <figure className="mb-8 mx-auto w-full max-w-[720px]">
               <div className="article-hero-image border border-slate-200 overflow-hidden rounded-xl bg-slate-100">
                 <Image
                   src={meta.coverImage}
@@ -179,7 +211,7 @@ export default async function InterviewDetailPage({ params }: PageProps) {
                   width={1200}
                   height={675}
                   priority
-                  sizes="(max-width: 1024px) 100vw, 900px"
+                  sizes="(max-width: 768px) 100vw, 720px"
                   className="w-full h-auto object-cover"
                 />
               </div>

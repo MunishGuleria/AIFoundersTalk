@@ -1,4 +1,5 @@
-import { ContentMeta } from "@/lib/content";
+import { ContentMeta, getFormatLabel } from "@/lib/content";
+import { getPillarLabel } from "@/lib/taxonomy";
 import { absoluteUrl } from "@/lib/siteUrl";
 
 export const getOrganizationId = () => absoluteUrl("/#organization");
@@ -55,15 +56,30 @@ export function WebSiteJsonLd() {
   );
 }
 
+type ArticleSchemaType = "Article" | "BlogPosting" | "NewsArticle" | "TechArticle";
+
+/**
+ * Pick the most specific schema.org type for a content item:
+ * news digests -> NewsArticle, resources (guides/blueprints) -> TechArticle,
+ * everything else (analyses, playbooks, founder talks) -> BlogPosting.
+ */
+function resolveSchemaType(article: ContentMeta): ArticleSchemaType {
+  if (article.type === "resource") return "TechArticle";
+  if (article.pillar === "news-digest") return "NewsArticle";
+  return "BlogPosting";
+}
+
 export function ArticleJsonLd({
   article,
   authorName,
-  type = "Article",
+  type,
 }: {
   article: ContentMeta;
   authorName: string;
-  type?: "Article" | "BlogPosting" | "TechArticle";
+  type?: ArticleSchemaType;
 }) {
+  const schemaType: ArticleSchemaType = type ?? resolveSchemaType(article);
+  const formatLabel = getFormatLabel(article);
   const section =
     article.type === "article"
       ? "articles"
@@ -93,8 +109,8 @@ export function ArticleJsonLd({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": type,
-    "@id": `${url}#${type.toLowerCase()}`,
+    "@type": schemaType,
+    "@id": `${url}#article`,
     isPartOf: {
       "@id": getWebsiteId(),
     },
@@ -128,6 +144,39 @@ export function ArticleJsonLd({
     }),
     wordCount: article.wordCount,
     keywords: article.tags ? article.tags.join(", ") : undefined,
+    inLanguage: "en",
+    ...(article.pillar && { articleSection: getPillarLabel(article.pillar) }),
+    ...(formatLabel && { genre: formatLabel }),
+    // Primary sources backing the piece — helps answer engines verify claims.
+    ...(article.citations?.length && {
+      citation: article.citations.map((c) => ({
+        "@type": "CreativeWork",
+        url: c.url,
+        name: c.title,
+        ...(c.sourceName && {
+          publisher: { "@type": "Organization", name: c.sourceName },
+        }),
+      })),
+    }),
+    // Founder Talks provenance (only when the interview has an external source/speaker).
+    ...(article.sourceUrl && {
+      isBasedOn: {
+        "@type": "CreativeWork",
+        url: article.sourceUrl,
+        ...(article.sourcePublisher && {
+          publisher: { "@type": "Organization", name: article.sourcePublisher },
+        }),
+      },
+    }),
+    ...(article.speakerName && {
+      about: {
+        "@type": "Person",
+        name: article.speakerName,
+        ...(article.speakerCompany && {
+          worksFor: { "@type": "Organization", name: article.speakerCompany },
+        }),
+      },
+    }),
   };
 
   return (

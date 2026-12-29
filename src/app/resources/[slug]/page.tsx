@@ -186,7 +186,7 @@ export default async function ResourcePage({
 
           {/* Cover Image */}
           {meta.coverImage && (
-            <figure className="mb-8">
+            <figure className="mb-8 mx-auto w-full max-w-[720px]">
               <div className="article-hero-image border border-slate-200 overflow-hidden rounded-xl bg-slate-100">
                 <Image
                   src={meta.coverImage}
@@ -194,7 +194,7 @@ export default async function ResourcePage({
                   width={1200}
                   height={675}
                   priority
-                  sizes="(max-width: 1024px) 100vw, 900px"
+                  sizes="(max-width: 768px) 100vw, 720px"
                   className="w-full h-auto object-cover"
                 />
               </div>

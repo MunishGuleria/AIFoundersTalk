@@ -3,8 +3,9 @@ import type { NextRequest } from "next/server";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Accept both the Upstash names and the names Vercel's Upstash/KV integration injects.
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
 const isRedisConfigured = Boolean(
   redisUrl &&
@@ -31,6 +32,16 @@ const searchLimiter = redis
     })
   : null;
 
+// /api/content serves paginated Trending (Hacker News) and article lists.
+const contentLimiter = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(60, "1 m"),
+      prefix: "ratelimit:content",
+      analytics: false,
+    })
+  : null;
+
 const newsletterLimiter = redis
   ? new Ratelimit({
       redis,
@@ -40,30 +51,38 @@ const newsletterLimiter = redis
     })
   : null;
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  let limiter: Ratelimit | null = null;
+  let limiter: Ratelimit | null;
   if (pathname.startsWith("/api/search")) {
     limiter = searchLimiter;
+  } else if (pathname.startsWith("/api/newsletter/unsubscribe")) {
+    // RFC 8058 one-click unsubscribes arrive from shared mail-provider IPs: never throttle.
+    return NextResponse.next();
   } else if (pathname.startsWith("/api/newsletter")) {
     limiter = newsletterLimiter;
-  }
-
-  if (limiter === null && !pathname.startsWith("/api/search") && !pathname.startsWith("/api/newsletter")) {
+  } else if (pathname.startsWith("/api/content")) {
+    limiter = contentLimiter;
+  } else {
     return NextResponse.next();
   }
 
-  if (!redis || !limiter) {
+  if (!limiter) {
     if (!loggedMissingWarning) {
       console.warn("[ratelimit] Upstash Redis credentials not configured. Rate limiting is bypassed in fail-open mode.");
       loggedMissingWarning = true;
     }
-    return NextResponse.next();
+    const bypass = NextResponse.next();
+    // Visible from outside so a missing env var is obvious (curl -I /api/search).
+    bypass.headers.set("X-RateLimit-Status", "bypassed-no-redis");
+    return bypass;
   }
 
   const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown-ip";
+  const ip =
+    request.headers.get("x-real-ip") ||
+    (forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown-ip");
 
   try {
     const { success, limit, remaining, reset } = await limiter.limit(ip);
@@ -88,13 +107,16 @@ export async function middleware(request: NextRequest) {
     response.headers.set("X-RateLimit-Limit", limit.toString());
     response.headers.set("X-RateLimit-Remaining", remaining.toString());
     response.headers.set("X-RateLimit-Reset", reset.toString());
+    response.headers.set("X-RateLimit-Status", "active");
     return response;
   } catch (error) {
     console.warn(
       "[ratelimit] Upstash Redis connection error - failing open for request:",
       error instanceof Error ? error.message : "Unknown error"
     );
-    return NextResponse.next();
+    const failOpen = NextResponse.next();
+    failOpen.headers.set("X-RateLimit-Status", "bypassed-redis-error");
+    return failOpen;
   }
 }
 
@@ -104,5 +126,7 @@ export const config = {
     "/api/search",
     "/api/newsletter/:path*",
     "/api/newsletter",
+    "/api/content/:path*",
+    "/api/content",
   ],
 };
