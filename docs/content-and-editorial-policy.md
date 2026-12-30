@@ -1,4 +1,4 @@
-﻿# AI Founders Talk — Content Model & Editorial Guidelines
+# AI Founders Talk — Content Model & Editorial Guidelines
 
 This document outlines the content structure, taxonomic pillars, provenance labeling, and MDX frontmatter standards for **AI Founders Talk**.
 
@@ -6,15 +6,10 @@ This document outlines the content structure, taxonomic pillars, provenance labe
 
 ## 1. Content Pillars & Taxonomy (`src/lib/taxonomy.ts`)
 
-Every published article, talk, guide, and resource maps to one of five core subject pillars:
-
-| Pillar Key | Public Display Label | Scope & Editorial Focus |
-| :--- | :--- | :--- |
-| `ai-systems` | **AI Systems & Agents** | Multi-agent architectures, tool calling, context engineering, evals, and autonomous enterprise systems. |
-| `gtm-revops` | **GTM & RevOps** | Pipeline hygiene, CRM automation, lead scoring, sales engineering workflows, and revenue analytics. |
-| `competitive-intel`| **Competitive Intelligence** | Market monitoring, competitor teardowns, win-loss benchmarking, pricing intelligence, and feature tracking. |
-| `sales-workflows` | **Sales Workflows** | SDR/AE automation, conversational intelligence, AI copilot integrations, and sales enablement. |
-| `business-strategy`| **Business Implementation** | Unit economics, LLM inference cost optimization, security/governance compliance, and enterprise AI ROI. |
+Every published article, talk, guide, and resource maps to exactly one of the **8 pillar keys** defined in
+[`src/lib/taxonomy.ts`](../src/lib/taxonomy.ts), which is the source of truth. The current table and guidance on
+choosing a pillar are in [PUBLISHING-GUIDE.md](PUBLISHING-GUIDE.md#the-8-pillars-srclibtaxonomyts).
+Run `npm run check:content` to confirm a file uses a valid key.
 
 ---
 
@@ -44,7 +39,7 @@ To ensure transparency and ethical compliance, AI Founders Talk enforces unambig
 ---
 title: "Enterprise Multi-Agent Orchestration: Production Architecture & Evals"
 slug: "enterprise-multi-agent-orchestration-evals"
-pillar: "ai-systems"
+pillar: "problems-solutions"
 author: "editorial-team"
 publishedAt: "2026-09-10"
 excerpt: "A technical breakdown of multi-agent orchestration patterns, eval harnesses, and failure recovery in enterprise production environments."

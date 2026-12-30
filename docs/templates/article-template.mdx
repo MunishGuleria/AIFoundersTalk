@@ -1,0 +1,105 @@
+---
+# ── COPY THIS FILE to content/articles/<your-slug>.mdx and replace every value. ──
+# Delete these comment lines. Run `npm run check:content` before pushing.
+
+title: "Full Headline Shown on the Page (can be long)"
+seoTitle: "Short Search Title Under 50 Characters"   # becomes <title>: "<seoTitle> | AI Founders Talk" (max 70 total)
+slug: "your-slug-here"                            # MUST equal the file name, lowercase-with-hyphens
+pillar: "problems-solutions"                      # one of the 8 keys in src/lib/taxonomy.ts (see docs/PUBLISHING-GUIDE.md)
+author: "editorial-team"                          # a KEY from content/authors/authors.json, not a display name
+publishedAt: "2026-12-30"                         # quoted YYYY-MM-DD
+updatedAt: "2026-12-30"                           # change only when you make a real content update
+excerpt: "140-160 characters. Used as meta description, card summary and the Key Takeaway box. Say what the reader gets."
+takeaway: "Optional. One or two sentences shown in the Key Takeaway box instead of the excerpt."
+coverImage: "/images/articles/your-slug-here-cover.jpg"   # 1200x630 JPG/WebP saved in public/images/articles/
+coverImageAlt: "Describe what is actually in the image, in one plain sentence."
+coverImageSource: "ai-generated"                  # original | ai-generated | unsplash | pexels | pixabay | wikimedia | public-domain | licensed
+imageCredit: "Original Graphic by AI Founders Talk"        # Unsplash: "Photo by <Name> on Unsplash"
+imageCreditUrl: "/articles/your-slug-here"                 # Unsplash: the photo's unsplash.com URL
+imageLicense: "Editorial Rights Reserved"                  # Unsplash: "Unsplash License"
+tags:
+  - "ai-agents"
+  - "revops"
+featured: false
+citations:
+  - url: "https://primary-source.example.com/report"
+    title: "Publisher — Exact Title of the Report or Article"
+    sourceName: "Publisher"
+  - url: "https://second-source.example.com/page"
+    title: "Publisher — Exact Title"
+    sourceName: "Publisher"
+---
+
+Open with a direct 2–3 sentence answer to the question in the headline. AI answer engines and Google often quote this paragraph, so make it complete on its own: what it is, why it matters, what to do.
+
+Follow with one short paragraph of context: who this affects and what changed.
+
+<StatGrid
+  stats={[
+    { value: "25%", label: "Short Label", context: "Source name, year" },
+    { value: "3x", label: "Short Label", context: "Source name, year" },
+    { value: "24 hrs", label: "Short Label", context: "Source name, year" },
+    { value: "50%+", label: "Short Label", context: "Source name, year" },
+  ]}
+/>
+
+## Write Section Headings as Questions People Search For?
+
+Start each section with a 1–2 sentence answer, then explain. Every number or factual claim needs a source that also appears in `citations` above and in Sources & Further Reading below.
+
+<Callout type="info" title="Short Callout Title">
+Use for one key rule, warning or definition. Types: info, warning, quote, research.
+</Callout>
+
+## A Practical Section With Steps
+
+### 1. First step
+
+Explain the step in plain language. Name real tools where useful.
+
+### 2. Second step
+
+Keep paragraphs short (2–4 sentences).
+
+<VisualFlowchart
+  title="Flowchart Title"
+  subtitle="One line on what the steps show"
+  steps={[
+    { number: "1", title: "Step Name", subtitle: "What happens", timeline: "Week 1" },
+    { number: "2", title: "Step Name", subtitle: "What happens", timeline: "Week 2" },
+    { number: "3", title: "Step Name", subtitle: "What happens", timeline: "Ongoing" },
+  ]}
+/>
+
+## A Comparison or Worked Example
+
+<DataTable
+  title="Table Title"
+  subtitle="What the table compares"
+  columns={["Column A", "Column B", "Column C"]}
+  rows={[
+    ["Row 1", "Value", "Value"],
+    ["Row 2", "Value", "Value"],
+  ]}
+  caption="One-line takeaway from the table."
+  sourceLabel="Source names, or AI Founders Talk analysis"
+/>
+
+## Frequently Asked Questions
+
+### First question a reader would type into Google or ChatGPT?
+
+A direct 2–3 sentence answer. This section automatically becomes FAQ structured data, so keep answers factual and self-contained.
+
+### Second question?
+
+Answer.
+
+## The Bottom Line
+
+Two or three sentences ending with one concrete action the reader can take this week. Avoid slogans.
+
+## Sources & Further Reading
+
+- [Publisher — Exact Title of the Report or Article](https://primary-source.example.com/report)
+- [Publisher — Exact Title](https://second-source.example.com/page)

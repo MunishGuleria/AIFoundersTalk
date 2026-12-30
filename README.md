@@ -60,6 +60,10 @@ All editorial publications reside within version-controlled MDX files in the rep
 - **Resources & Guides**: `content/resources/<slug>.mdx` — Platform comparison matrices and blueprints.
 
 ### Adding or Updating an Article
+
+> **New contributors:** follow [docs/PUBLISHING-GUIDE.md](docs/PUBLISHING-GUIDE.md) and start from
+> [docs/templates/article-template.mdx](docs/templates/article-template.mdx). Validate with `npm run check:content`.
+
 1. Create a new MDX file in `content/articles/<slug>.mdx` (the slug is automatically derived from the filename).
 2. Include the required frontmatter metadata:
    ```yaml
@@ -85,7 +89,7 @@ All editorial publications reside within version-controlled MDX files in the rep
    ---
    ```
 3. Author original analysis adhering to the strict low-risk source policy. For complete editorial standards and taxonomy, see [Editorial Guidelines](docs/content-and-editorial-policy.md).
-4. Run `npm run lint` and `npm run build` to verify MDX parsing and SSG route generation.
+4. Run `npm run check:content` (frontmatter, pillar, author, image and citation rules), then `npm run lint` and `npm run build` to verify MDX parsing and SSG route generation.
 
 ---
 
