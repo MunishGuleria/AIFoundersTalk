@@ -196,7 +196,7 @@
   {
     "title": "Microsoft 2026 'AI at Work' Architecture: Autonomous Sales Agents & Copilot Studio Consolidation",
     "slug": "microsoft-copilot-sales-agentic-roadmap-2026",
-    "pillar": "ai-tools",
+    "pillar": "tool-guides",
     "excerpt": "Microsoft has officially consolidated its enterprise AI roadmap into the unified 'AI at Work' agentic architecture. Explore how autonomous Sales Development Agents operate natively inside Outlook, Teams, and Dynamics 365.",
     "tags": [
       "microsoft-teams",
@@ -210,7 +210,7 @@
   {
     "title": "The 5% RevOps Performance Gap: Why 95% of AI Sales Tool Deployments Fail to Improve Win Rates",
     "slug": "revops-ai-performance-gap-2026",
-    "pillar": "crm-strategy",
+    "pillar": "crm-pipeline",
     "excerpt": "While 96% of enterprise revenue teams have deployed AI sales tools in 2026, recent industry benchmarks show only 5% demonstrate measurable win-rate expansion. Discover the systemic root causes and how top teams bridge the depth gap.",
     "tags": [
       "revops",
@@ -240,7 +240,7 @@
   {
     "title": "Agentic AI in Microsoft 365: Autonomous Sales Agents vs. Human RevOps Teams",
     "slug": "agentic-ai-sales-workflows-microsoft-365",
-    "pillar": "ai-tools",
+    "pillar": "tool-guides",
     "excerpt": "Autonomous AI agents are migrating from simple chat assistants to background workers capable of drafting proposals, updating CRM records, and conducting competitive intelligence autonomously.",
     "tags": [
       "agentic-ai",
@@ -254,7 +254,7 @@
   {
     "title": "The 2026 Evolution of Enterprise CRM: How AI Copilots Automate Data Unification & Pipeline Forecasting",
     "slug": "future-of-crm-ai-copilots-2026",
-    "pillar": "crm-strategy",
+    "pillar": "crm-pipeline",
     "excerpt": "Manual CRM updates are officially dead. Discover how modern RevOps teams leverage AI copilots, direct ERP integration, and automated deal intelligence to eliminate administrative drag.",
     "tags": [
       "crm-strategy",
