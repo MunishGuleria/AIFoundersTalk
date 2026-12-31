@@ -1,5 +1,20 @@
 [
   {
+    "title": "Anthropic's Rattle: What Mathematically Verified Code Means for Founders Shipping AI-Written Software",
+    "slug": "anthropic-rattle-verified-ai-code-founders",
+    "pillar": "news-digest",
+    "excerpt": "Anthropic's open-source Rattle language checks AI-written code against mathematical contracts. What it proves, what it trusts, and what founders should do now.",
+    "tags": [
+      "anthropic",
+      "formal-verification",
+      "ai-coding-agents",
+      "software-security",
+      "rust"
+    ],
+    "type": "article",
+    "publishedAt": "2026-12-31"
+  },
+  {
     "title": "The Credential Trap: How to Let AI Agents Work Without Handing Over the Keys to Your Company",
     "slug": "ai-agent-credential-trap-least-privilege",
     "pillar": "problems-solutions",

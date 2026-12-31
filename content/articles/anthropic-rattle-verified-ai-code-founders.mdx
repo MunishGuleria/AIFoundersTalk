@@ -1,0 +1,125 @@
+---
+title: "Anthropic's Rattle: What Mathematically Verified Code Means for Founders Shipping AI-Written Software"
+seoTitle: "Anthropic Rattle: Verified AI Code for Founders"
+slug: "anthropic-rattle-verified-ai-code-founders"
+pillar: "news-digest"
+author: "editorial-team"
+publishedAt: "2026-12-31"
+updatedAt: "2026-12-31"
+excerpt: "Anthropic's open-source Rattle language checks AI-written code against mathematical contracts. What it proves, what it trusts, and what founders should do now."
+takeaway: "Rattle is a research preview, not a production tool. The habit worth copying today is contract-first development: people define what code must and must never do, AI writes the implementation, and automated checks confirm the two agree."
+coverImage: "/images/articles/anthropic-rattle-verified-ai-code-cover.jpg"
+coverImageAlt: "Illustration of AI-written code flowing from a laptop and a requires/ensures contracts card through a glass AnTT proof checker to a verified backend (MIR to x86-64) and a verified x86-64 executable."
+coverImageSource: "ai-generated"
+imageCredit: "Original Graphic by AI Founders Talk"
+imageCreditUrl: "/articles/anthropic-rattle-verified-ai-code-founders"
+imageLicense: "Editorial Rights Reserved"
+tags:
+  - "anthropic"
+  - "formal-verification"
+  - "ai-coding-agents"
+  - "software-security"
+  - "rust"
+featured: false
+citations:
+  - url: "https://github.com/anthropics/rattle"
+    title: "GitHub — anthropics/rattle (official repository and README)"
+    sourceName: "Anthropic"
+  - url: "https://www.anthropic.com/research/formal-verification"
+    title: "Anthropic — LLMs are making formal software verification feasible at a much larger scale"
+    sourceName: "Anthropic"
+  - url: "https://www.helpnetsecurity.com/2026/12/21/anthropic-rattle-language-available/"
+    title: "Help Net Security — Anthropic releases Rattle, a Rust-like language, for when AI writes most code"
+    sourceName: "Help Net Security"
+---
+
+Rattle is an experimental programming language from Anthropic in which every function carries a written contract, and the toolchain mathematically checks that the code honours it. Anthropic published it on GitHub on December 17, 2026, as an open-source research preview and states clearly that it is not meant for production. What matters for founders is less the language than the working model behind it: people set the rules, AI writes the code, and a machine confirms the two match.
+
+At most startups that lean on AI coding agents, quality control has barely changed. An agent drafts the code, the test suite runs, and an engineer skims the diff before it is merged. Tests only exercise the cases someone remembered to write, and once agents produce more code than the team can realistically read, that blind spot grows with every sprint.
+
+<StatGrid
+  stats={[
+    { value: "Dec 17", label: "Released on GitHub", context: "2026, Apache 2.0 licence" },
+    { value: "1.5x", label: "Faster Than libdeflate", context: "Verified zlib, preliminary benchmark" },
+    { value: "230,000+", label: "Theorems Translated", context: "Lean's Mathlib, checked in AnTT" },
+    { value: "34,000+", label: "GitHub Stars", context: "As of December 31, 2026" },
+  ]}
+/>
+
+## What Is Rattle, in Plain Terms?
+
+Rattle is described by Anthropic as a Rust-like, dependently typed language. According to the README, its syntax, type system, intermediate representation and standard library all follow Rust's, so systems engineers will find it familiar, but it ships with its own toolchain and verified compiler backends. Contracts and proofs are written in AnTT, the dependent type theory and proof assistant bundled with the project.
+
+Functions are annotated with two kinds of clause:
+
+- **`requires`:** the conditions that must hold before the function is called.
+- **`ensures`:** the guarantees the function makes once it returns.
+
+These clauses are turned into proof obligations that must be discharged. A test suite samples a handful of inputs; a completed proof covers every input the contract allows. The guarantee only applies when the proofs are actually done, though. In Anthropic's words, "Rattle makes no guarantees for a program that's built without proofs."
+
+## What Does Rattle Actually Prove, and What Does It Trust?
+
+Much of the early coverage glosses over this point. Per the README, Rattle's intermediate representation (MIR) has fully defined formal semantics, contracts are lifted into proof obligations over that MIR, and each verified backend must prove it preserves the program's meaning on the way down to an x86 Linux executable. Several links in the chain are still taken on trust:
+
+<DataTable
+  title="Rattle's Chain of Trust"
+  subtitle="Which layers are mathematically proved and which are assumed, according to the official README"
+  columns={["Layer", "Status"]}
+  rows={[
+    ["Your contracts (requires / ensures)", "Written by people. Only as good as the business rules they capture"],
+    ["Rattle source → MIR", "Trusted, not proved: the surface language has no defined semantics yet"],
+    ["MIR → x86-64 executable", "Proved: each verified backend must show it preserves the program's semantics"],
+    ["x86 processor and Linux behaviour", "Proved against Anthropic's model, which is tested against real systems but not proved equal to them"],
+    ["AnTT proof checker", "Currently unverified; Anthropic says AnTT and Rattle both have known holes"],
+  ]}
+  caption="Documenting the trusted base is a strength, not a weakness: every verification system rests on some assumptions."
+  sourceLabel="Anthropic, anthropics/rattle README"
+  sourceUrl="https://github.com/anthropics/rattle"
+/>
+
+## What Has Anthropic Demonstrated So Far?
+
+The repository ships several showcase projects:
+
+- A verified zlib that decompresses whole files about 1.5 times as fast as libdeflate, which Anthropic calls the fastest unverified library in its preliminary benchmark.
+- A ray tracer proved correct from the physics, expressed over real numbers, down to floating point, SIMD and threads, and described as competitive with industry ray tracers on scenes with millions of shapes in preliminary results.
+- An executable model of the x86 processor detailed enough to boot Linux from reset to a shell and run applications such as GCC, Python and nginx.
+- Nearly all of Lean's Mathlib translated into AnTT, more than 230,000 theorems, and checked.
+
+## Should Startups Use Rattle Today?
+
+No. The README says Rattle is not security audited and should not be used for deployment or for verifying untrusted or malicious code. It is not maintained, is not accepting contributions, and currently supports only 64-bit x86 Linux without glibc. There are no prebuilt releases; the toolchain has to be built from source.
+
+Download it only from the official source. Third-party repositories and websites using the Rattle name have appeared since the launch, and the project lists no website of its own. The only official home is `github.com/anthropics/rattle`.
+
+## Three Lessons Founders Can Apply Now
+
+**Review the rules, not every line.** Once agents write a large share of your code, reading every generated line stops being realistic. A contract-first habit moves human attention to where judgement is needed: what the code must and must never do. You can start without Rattle. Write those rules in plain English in the ticket before an agent touches the code, then turn them into tests and runtime checks.
+
+**A proof only confirms the rule that was written.** Picture a refund function proved never to pay out more than the order total. It could still let a customer claim the same refund twice if nobody wrote a rule against duplicates. Verification removes whole classes of mistakes, but someone still has to think through the business logic.
+
+**Plan for verified components in your riskiest code.** Anthropic notes that formal verification has historically required years of expert effort, which confined it to truly mission-critical systems. In an October 2026 study, its Frontier Red Team reported that Claude proved there are no crashes on any input up to 64 MB for 239 entry points across 123 open-source libraries, and it predicts verification "will soon be as practical as fuzzing is today." If that holds, enterprise buyers in finance, security and healthcare may start asking which parts of your product are verified, much as they ask about SOC 2 today.
+
+## Frequently Asked Questions
+
+### What is Anthropic Rattle?
+
+Rattle is an open-source, Rust-like programming language released by Anthropic on December 17, 2026. Functions carry requires and ensures contracts, and the toolchain checks mathematical proofs that the code meets them. It is a research preview, not a production tool.
+
+### Does Rattle guarantee that AI-written code is bug-free?
+
+No. It proves that code meets its written contracts, against a model of x86 and Linux, and only when the proofs are completed. A missing business rule, a bug in a trusted component such as the source-to-MIR frontend, or a known hole in AnTT can still let problems through.
+
+### Where can I download Rattle safely?
+
+Only from Anthropic's official GitHub repository, github.com/anthropics/rattle. Anthropic publishes no installer or prebuilt binaries, so treat third-party downloads and lookalike repositories with suspicion.
+
+## The Bottom Line
+
+Rattle won't be in your stack next quarter, but the discipline behind it can be adopted this week. For the next payments, permissions or billing module you hand to a coding agent, write down what it must always and never do before any code is generated, and make passing those checks a condition for merging.
+
+## Sources & Further Reading
+
+- [GitHub — anthropics/rattle (official repository and README)](https://github.com/anthropics/rattle)
+- [Anthropic — LLMs are making formal software verification feasible at a much larger scale](https://www.anthropic.com/research/formal-verification)
+- [Help Net Security — Anthropic releases Rattle, a Rust-like language, for when AI writes most code](https://www.helpnetsecurity.com/2026/12/21/anthropic-rattle-language-available/)
